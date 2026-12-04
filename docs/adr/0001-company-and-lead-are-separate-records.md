@@ -1,6 +1,6 @@
 # Company and Lead are separate records
 
-**Status:** accepted
+**Status:** superseded by ADR-0002
 
 v0 tracked outreach per company: `outreach[slug] = { stage, nextTouch }`. That
 cannot express two people at one company, cannot say who a follow-up is owed to,

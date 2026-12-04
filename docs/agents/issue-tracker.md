@@ -3,9 +3,9 @@
 Issues and specs for this repo live as GitHub issues in `thp728/leadline`. Use the
 `gh` CLI for all operations.
 
-The repo is public. Culture here is one user, one job search: issues describe
-behaviour and screens, never lead data, contact details or notes. Anything
-personal stays in `data/` on the machine that owns it.
+The repo is public. Issues describe behaviour and screens with made-up data
+only, never real companies a user is pursuing, contact details or notes.
+Anything personal stays in the user's Data repo (ADR-0003).
 
 ## Conventions
 
@@ -14,11 +14,13 @@ personal stays in `data/` on the machine that owns it.
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments`.
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label`.
 - **Close**: `gh issue close <number> --comment "..."`.
-- **Blocking**: `Blocked by: #<n>, #<n>` at the top of the child body. Where
-  native issue dependencies are available, prefer them:
-  `gh api --method POST repos/thp728/leadline/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`,
+- **Blocking**: GitHub's native issue dependencies only, never a
+  `Blocked by:` line in the body, which GitHub's `is:blocked` filter can't see.
+  Add edges with `gh issue create --blocked-by <n>,<n> ...` or
+  `gh issue edit <child> --add-blocked-by <blocker>`. If `gh` rejects the flag,
+  use `gh api --method POST repos/thp728/leadline/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`,
   where `<blocker-db-id>` is the blocker's database id
-  (`gh api repos/thp728/leadline/issues/<n> --jq .id`).
+  (`gh api repos/thp728/leadline/issues/<n> --jq .id`), not its `#number`.
 
 `gh` infers the repo from the clone; no flags needed.
 
@@ -60,8 +62,7 @@ they are decisions, not implementation work.
   where `<blocker-db-id>` is the blocker's numeric database id
   (`gh api repos/thp728/leadline/issues/<n> --jq .id`), not its `#number`.
   GitHub reports `issue_dependencies_summary.blocked_by` — open blockers only,
-  the live gate. Fall back to a `Blocked by: #<n>` line only if dependencies are
-  unavailable.
+  the live gate.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
   The assignee *is* the claim; an open, unassigned ticket is unclaimed.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then

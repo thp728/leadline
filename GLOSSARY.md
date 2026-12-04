@@ -1,67 +1,83 @@
 # Leadline
 
-A personal outreach machine for one founder's job search: it decides who to
-contact, gives them the reason, and remembers when to try again.
+A job-search pipeline that anyone can run on their own data, driven by agents:
+it helps choose which companies to pursue, remembers where each one stands, and
+supports writing to them. The human always sends.
 
 ## Language
 
 **Company**:
-An organization worth contacting, as distinct from any person inside it. Holds
-what is publicly knowable — headcount, funding round, open roles, location —
-and carries no outreach state of its own.
-_Avoid_: Account, target, org, record
+An organization worth considering, as distinct from any person inside it. Holds
+what is publicly knowable — headcount, funding stage, open roles, location —
+each with a source and a date, plus the Verdict. Permanent: it outlives any one
+search.
+_Avoid_: Account, target, org, lead
 
-**Lead**:
-One named person at a Company, plus the pitch you would make to them. The unit
-you actually work, track and follow up on. Two people at the same Company are
-two Leads.
-_Avoid_: Company, contact, prospect, record
+**Person**:
+Someone at a Company whom the user might write to. Optional: an Opportunity can
+exist with nobody named.
+_Avoid_: Lead, contact, prospect
+
+**Verdict**:
+The user's judgment of a Company's fit: `strong`, `maybe`, `no`, or not yet
+judged. Carries the date judged and one reason per Criterion. A judged Company
+with no Opportunity is a candidate.
+_Avoid_: Score, rating, rank
+
+**Criterion**:
+One question from the Profile that a Verdict answers, such as whether the role
+has real ownership. `unknown` is a valid answer.
+_Avoid_: Filter, rule, weight
+
+**Profile**:
+The user's statement of what they are looking for: target roles, company size,
+locations and Criteria. Lives in the Data repo and is the authority on it.
+_Avoid_: Settings, preferences, config
+
+**Opportunity**:
+One pursuit of one Company, opened when the user decides to pursue it. Opening
+it is the shortlisting. A Company has at most one open at a time.
+_Avoid_: Lead, deal, application, pipeline item
+
+**Status**:
+Where an Opportunity stands — open, reached, talking, interviewing, offer,
+parked, or closed as won, lost or withdrawn. Set explicitly, never inferred.
+_Avoid_: Stage, state, phase
 
 **Stage**:
 How far along a Company is as a business — seed, Series A, profitable. A fact
-about them, never something you change.
+about them, never something the user changes.
 _Avoid_: Status, round
 
-**Status**:
-Where a Lead stands with you — sourced, sent, replied, call, revisit, ghosted.
-Something only you change, by touching it.
-_Avoid_: Stage, state
+**Move**:
+One dated thing that happened on an Opportunity: a message sent, a reply, an
+application, an interview round, an offer, a rejection or a note. A follow-up is
+a later message.
+_Avoid_: Attempt, touch, event, interaction
 
-**Attempt**:
-One try at reaching a Lead: a DM, an email, a follow-up. Counted when deciding
-whether someone has gone cold.
-_Avoid_: Touch, send, ping, contact (as a noun), interaction
+**Next action**:
+The one thing to do next on an Opportunity, with a date. Proposed by an agent,
+confirmed by the user.
+_Avoid_: Reminder, task, follow-up date, ladder
 
-**Ladder**:
-The fixed proposal for the next Attempt: +4 days, then +7, then suggest
-`ghosted`. A suggestion the operator confirms, refuses or overrides — never a
-silent write.
-_Avoid_: Sequence, cadence, drip, automation
+**Parked**:
+An Opportunity paused with a date to come back. Not closed: "not now" is timed.
+_Avoid_: Revisit, deferred, archived
 
-**Brief**:
-The remembered case for writing to one Lead — who they are, why now, why you,
-what you are offering. Read by the writer, never by the Lead.
-_Avoid_: Draft, template, script, prompt
+**Link**:
+A label plus a URL or file path on an Opportunity, pointing at something kept
+outside Leadline, such as prep notes or the resume that was sent.
+_Avoid_: Attachment, reference
 
-**Ritual**:
-The daily session the tool exists to serve: pick who is due, read why they
-matter, write the message yourself, record that you sent it.
-_Avoid_: Workflow, session, sprint
+**Data repo**:
+The user's private Git repo holding their Profile and one file per Company.
+Never the code repo.
+_Avoid_: Database, corpus, store
 
-**Revisit**:
-A Lead who said "not now". Not a rejection and not closed — timed, with a date
-to come back.
-_Avoid_: Rejected, deferred, maybe, archive
-
-**Proof link**:
-The single artifact a message leads with, so the message carries evidence
-rather than a claim.
-_Avoid_: Portfolio, sample, attachment
-
-**Dossier**:
-The regenerated Markdown summary of one Company — facts, hiring signal, people,
-provenance — written for a human or an agent to read offline.
-_Avoid_: Report, profile, page
+**Example data repo**:
+The made-up Data repo under `examples/` that tests, development and the public
+demo run on.
+_Avoid_: Mock, fixture, sample data
 
 **Verified**:
 A contact detail a human has confirmed reaches the person. Inference, pattern

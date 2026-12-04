@@ -3,6 +3,13 @@
 Standalone personal tool. Read `README.md` first; this file only covers what an
 agent should do differently from a generic codebase.
 
+**Redesign in progress.** ADRs 0002–0005 replace the design the current code
+implements: the Opportunity replaces the Lead, a separate Data repo replaces
+`data/`, an AXI CLI and one skill become the main interface, and the UI is
+rebuilt read-only. The README, the sections below and the code describe the old
+design until the rebuild lands. Don't extend Leads, Attempts, the ladder, the
+brief or dossiers; build to the new ADRs and the v1 spec issue.
+
 ## Interfaces, in order of preference
 
 1. **JSON** - `GET /api/leads?status=sourced&roles=1` and `GET /api/leads/<company-slug>`.
