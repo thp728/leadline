@@ -91,13 +91,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "setup-ts-deep-modules": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "computedHash": "8a3136caaea8fa439521917a624496769eba40cf8c59f62b4113a0dc916288a3",
-      "skillPath": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "tdd": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",

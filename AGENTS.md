@@ -6,8 +6,9 @@ agent should do differently from a generic codebase.
 **Redesign in progress.** ADRs 0002–0005 replace the design the current code
 implements: the Opportunity replaces the Lead, a separate Data repo replaces
 `data/`, an AXI CLI and one skill become the main interface, and the UI is
-rebuilt read-only. The README, the sections below and the code describe the old
-design until the rebuild lands. Don't extend Leads, Attempts, the ladder, the
+rebuilt read-only. ADRs 0006–0009 settle the stack it is rebuilt on. The README,
+the Interfaces and Rules sections and the code describe the old design until the
+scaffold ticket replaces them. Don't extend Leads, Attempts, the ladder, the
 brief or dossiers; build to the new ADRs and the v1 spec issue.
 
 ## Interfaces, in order of preference
@@ -38,22 +39,26 @@ brief or dossiers; build to the new ADRs and the v1 spec issue.
   `Cannot find module './NNN.js'`. Stop dev, `pnpm clean`, then rebuild.
 
 ## Where to change things
-| Task | File |
+
+The v1 layout (ADR-0006). Modules under `src/` are deep: import a module only
+through its root files, never its `lib/` or `tests/`.
+
+| Task | Where |
 |---|---|
-| New source (HN, VC portfolio, funding) | `lib/ingest.mjs` + a subcommand in `scripts/cli.mjs` |
-| Decisions: slug, domain, dedupe, lead ids, both status machines, the ladder, revisit dating, migration, list filters, morning buckets | `lib/core.mjs` + `test/core.test.mjs` |
-| JSON persistence / dossiers / one-time migration write-back | `lib/store.mjs` + `test/store.test.mjs` |
-| Morning screen | `app/page.js` |
-| Table, filters, detail view | `app/leads/page.js`, `app/c/[slug]/page.js` |
-| Lead page: Attempts, ladder proposals, next-touch override, revisit date | `app/l/[leadId]/page.js` + `app/actions.js` |
-| Name-a-human, Lead status, research state forms | `app/c/[slug]/page.js` + `app/actions.js` |
-| Styling | `app/globals.css` (no UI library, no Tailwind) |
+| A record's shape, a transition, Verdict rules, slugs and dedupe, a schema migration, the home view | `src/core/` |
+| Finding the Data repo, machine config, reading and writing its files, git | `src/data/` |
+| A source of Companies (the YC importer, the probe); the only place `fetch` is allowed | `src/sources/` |
+| A command, its flags, its `--help` and its output | `src/cli/` |
+| The read-only UI server and the static demo export (M2) | `src/server/` |
+| The UI (M2) | `ui/` |
+| The skill agents install | `skills/leadline/` |
+| The made-up data tests, development and the demo run on | `examples/` |
 
 ## Agent skills
 
 ### Issue tracker
 
-GitHub Issues on `thp728/leadline`, via `gh`. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `thp728/leadline`, via `scripts/leadline-gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
