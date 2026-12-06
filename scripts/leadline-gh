@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs gh against thp728/leadline from either machine: scripts/leadline-gh <gh arguments>
+# In the laptop's Ubuntu it runs gh directly. On the Mac, whose gh can't see the repo, it runs gh
+# in the laptop's Ubuntu over SSH. When an argument is `-` (as in `--body-file -`), stdin goes too.
+set -euo pipefail
+export GH_REPO=thp728/leadline
+
+if [ -n "${WSL_DISTRO_NAME:-}" ]; then
+  exec gh "$@"
+fi
+
+wants_stdin=false
+for arg in "$@"; do [ "$arg" = - ] && wants_stdin=true; done
+args=$(printf '%q ' "$@")
+
+{
+  printf 'export GH_REPO=%s\n' "$GH_REPO"
+  if $wants_stdin; then
+    body=$(cat)
+    printf "gh %s <<'LEADLINE_GH_STDIN'\n%s\nLEADLINE_GH_STDIN\n" "$args" "$body"
+  else
+    printf 'gh %s\n' "$args"
+  fi
+} | ssh personal-laptop "wsl -d Ubuntu --shell-type login -- zsh -s" || {
+  status=$?
+  if [ "$status" -eq 255 ]; then
+    echo "!! ssh personal-laptop failed. Reconnect with the windows-lan-ssh skill, then retry." >&2
+  fi
+  exit "$status"
+}
