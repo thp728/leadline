@@ -63,3 +63,30 @@ The five canonical roles, label strings equal to their names. See
 ### Domain docs
 
 Single-context: `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+
+### When to call which skill
+
+Matt Pocock's skills are installed at repo scope under `.agents/skills/`, pinned by
+`skills-lock.json`. The build runs design → spec → tickets → code:
+
+- `grill-with-docs` to settle a design, recording ADRs and glossary terms as
+  they resolve. `grilling` when nothing needs writing down.
+- `to-spec` turns a settled design into a spec issue; `to-tickets` breaks a
+  spec into sub-issue tickets with native blocking edges; `triage` moves an
+  issue through the labels; `wayfinder` maps work too big for one session.
+- `implement-spec` builds a whole spec's ticket graph through subagents;
+  `implement` builds one ticket. Both build test-first with `tdd` and finish
+  with `code-review`.
+- `diagnosing-bugs` when something is broken or slow. Its feedback loop runs on
+  the Example data repo.
+- `codebase-design` before designing or changing a module's interface;
+  `improve-codebase-architecture` to hunt for deepening opportunities.
+- `domain-modeling` when a term is added or changes meaning, or a decision is
+  hard to reverse.
+- `prototype` when a question needs runnable code to answer, on Example data
+  only.
+- `research` for facts from primary sources; `handoff` to pass a session on.
+- `writing-for-agents` before editing this file, a skill under `.agents/`, or
+  the shipped `skills/leadline/`.
+- `setup-matt-pocock-skills` has already run; rerun it only to change the
+  tracker, labels or domain-doc layout.
