@@ -28,7 +28,7 @@ writes. So the CLI is the main interface, built to the
 - **Humans send.** No command sends a message, and nothing automates LinkedIn
   or email. A run that fetches new Companies is a separate command the user
   asks for.
-- **One general skill**, `leadline`, installed with `npx skills add`, teaches
+- **One general skill**, `leadline`, installed with `pnpm dlx skills add thp728/leadline` (ADR-0007), teaches
   any agent setup, the choosing and remembering loops and the approval rules,
   reading every user specific from the Data repo.
 

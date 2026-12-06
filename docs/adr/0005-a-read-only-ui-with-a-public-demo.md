@@ -1,6 +1,6 @@
 # A read-only UI with a public demo
 
-**Status:** accepted.
+**Status:** accepted. Amended by ADR-0009 (the local server and the static demo export).
 
 The data model and CLI are small; the UI is where Leadline shows design and
 engineering craft, and it is meant to be seen by people who don't run it. Its
