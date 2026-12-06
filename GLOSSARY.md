@@ -41,7 +41,8 @@ _Avoid_: Lead, deal, application, pipeline item
 
 **Status**:
 Where an Opportunity stands — open, reached, talking, interviewing, offer,
-parked, or closed as won, lost or withdrawn. Set explicitly, never inferred.
+parked, or closed as accepted, declined, lost or withdrawn. Reaching offer is
+the win. Set explicitly, never inferred.
 _Avoid_: Stage, state, phase
 
 **Stage**:

@@ -1,6 +1,7 @@
 # The Opportunity is the unit of work
 
-**Status:** accepted. Supersedes ADR-0001.
+**Status:** accepted. Supersedes ADR-0001. Amended 6 Dec 2026: `won` became
+`accepted` and `declined`, and the transitions are recorded.
 
 ADR-0001 made a named person the unit of work, to fix v0's company row that
 couldn't say who a follow-up was owed to. That answered the wrong question.
@@ -44,7 +45,24 @@ An Opportunity's **Status**:
 | `interviewing` | A formal process is running | An offer, or a no |
 | `offer` | An offer in hand | The user accepts or declines |
 | `parked` | Paused, with a return date | The date arrives |
-| `won`, `lost`, `withdrawn` | Closed: accepted; they said no or went silent; the user stopped | — |
+| `accepted`, `declined`, `lost`, `withdrawn` | Closed: the user took the offer; the user turned it down; they said no or went silent; the user stopped | — |
+
+Reaching `offer` is the win. `accepted` and `declined` record what the user did
+with it.
+
+The allowed transitions:
+
+- Forward along `open → reached → talking → interviewing → offer`, skipping
+  ahead allowed: an application can go straight from `reached` to
+  `interviewing`.
+- `open` through `interviewing` can also go to `parked`, `lost` or
+  `withdrawn`. `offer` can go to `accepted`, `declined`, `lost` (the offer was
+  rescinded) or `parked`; `declined` is how the user stops at that point.
+- `parked` returns only to the Status it was parked from, or closes as that
+  Status could.
+- Closed Statuses never move. Pursuing the Company again opens a new
+  Opportunity.
+- Closing as `declined`, `lost` or `withdrawn` needs a reason.
 
 Status is set explicitly and checked against the allowed transitions; it is
 never derived from Moves, so a Move logged late or out of order can't move it.

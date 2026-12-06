@@ -1,6 +1,7 @@
 # Agents drive it through an AXI CLI and one skill
 
-**Status:** accepted.
+**Status:** accepted. Amended 6 Dec 2026: the home view's counts and choosing
+queue moved to M2.
 
 Leadline is operated by agents on the user's behalf, and the user approves
 writes. So the CLI is the main interface, built to the
@@ -15,9 +16,11 @@ writes. So the CLI is the main interface, built to the
 - **Writes are idempotent**: repeating a command that already applied changes
   nothing and says so.
 - **Home view**: a bare `leadline` shows the executable's path, a one-sentence
-  description, the Next actions due today or earlier, a count per Status, and
-  the choosing queue: Companies not yet judged, and `strong` Companies with no
-  open Opportunity.
+  description, and the Next actions due today or earlier, with parked
+  Opportunities whose return date has arrived. Its `help[]` points to the
+  `list` commands for choosing. In M2 it gains a count per Status and the
+  choosing queue (Companies not yet judged, and `strong` Companies with no
+  open Opportunity), alongside the UI's Pipeline page.
 - **Hints**: every output ends with `help[]` lines giving concrete next
   commands with `<slug>`-style placeholders, and every subcommand has a short
   `--help`.
