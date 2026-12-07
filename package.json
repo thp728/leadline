@@ -1,26 +1,40 @@
 {
   "name": "leadline",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Personal lead pipeline for founder-led job outreach. Own corpus, no third-party calls in the request path.",
-  "type": "module",
-  "scripts": {
-    "dev": "next dev -p 4317",
-    "dev:mock": "node scripts/dev-mock.mjs",
-    "build": "next build",
-    "start": "next start -p 4317",
-    "clean": "node scripts/clean.mjs",
-    "test": "node --test",
-    "mock": "node scripts/mock.mjs",
-    "leads": "node scripts/cli.mjs"
+  "version": "0.0.0",
+  "description": "A job-search pipeline that anyone can run on their own data, driven by agents. The human always sends.",
+  "license": "MIT",
+  "author": "Tejas Page",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thp728/leadline.git"
   },
-  "dependencies": {
-    "next": "^15.5.28",
-    "react": "19.1.1",
-    "react-dom": "19.1.1"
+  "type": "module",
+  "bin": {
+    "leadline": "dist/leadline.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks && pnpm run build",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "lint:boundaries": "depcruise src",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run lint:boundaries && pnpm run test",
+    "privacy": "node scripts/privacy-check.ts"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.26.0",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
 }

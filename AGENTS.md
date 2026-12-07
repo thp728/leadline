@@ -1,47 +1,54 @@
 # Agent notes: leadline
 
-Standalone personal tool. Read `README.md` first; this file only covers what an
+A job-search pipeline any user runs on their own Data repo. Read `README.md` first; this file only covers what an
 agent should do differently from a generic codebase.
 
-**Redesign in progress.** ADRs 0002–0005 replace the design the current code
-implements: the Opportunity replaces the Lead, a separate Data repo replaces
-`data/`, an AXI CLI and one skill become the main interface, and the UI is
-rebuilt read-only. ADRs 0006–0009 settle the stack it is rebuilt on. The README,
-the Interfaces and Rules sections and the code describe the old design until the
-scaffold ticket replaces them. Don't extend Leads, Attempts, the ladder, the
-brief or dossiers; build to the new ADRs and the v1 spec issue.
+ADRs 0002–0009 are the design, and the v1 spec issue holds the scope and
+command set. Build to them. The Lead, Attempts, the ladder, the brief and
+dossiers belong to v0, which is retired.
+
+## Toolchain
+
+`mise.toml` pins Node 24 and pnpm 12. A machine's global Node or pnpm may be
+older, so run every command inside the repo, where mise selects the pinned
+versions, or through `mise exec -- pnpm ...`. `pnpm check` runs typecheck,
+lint, boundaries and tests; it passes before any change is done.
 
 ## Interfaces, in order of preference
 
-1. **JSON** - `GET /api/leads?status=sourced&roles=1` and `GET /api/leads/<company-slug>`.
-   Read these rather than scraping the HTML.
-2. **CLI** - `node scripts/cli.mjs list --json`, `... add-person --company <slug> --name "..."`.
-3. **Markdown dossiers** - `data/dossiers/<slug>.md`, regenerated on every write.
+1. **The `leadline` CLI** (ADR-0004, ADR-0007). TOON by default, `--json` on
+   request, `--help` on every command, structured errors on stdout. Agents
+   operate Leadline through it.
+2. **The Data repo's files**, `profile.toml` and `companies/<slug>.json`
+   (ADR-0003), for reading. Write through the CLI, so each write is validated
+   and committed.
 
 ## Rules
 
 - **Never send anything.** No DMs, no email, no LinkedIn automation. The tool
   tracks state; the human writes and sends. This is a hard boundary, not a
   preference.
-- **Never fetch a third-party API from a page render or route handler.** All
-  fetching belongs in `lib/ingest.mjs`, invoked by the CLI. The UI must keep
-  working offline from `data/db.json`.
-- **Every new fact needs provenance.** Add a `sources[]` entry with `source`,
-  `url` and `fetchedAt`. A field without a source and a date is a rumour.
-- **Never present an inferred email as verified.** `emailVerified` stays false
-  until a human or a verification service confirms it.
-- **`data/` is personal and gitignored.** Do not add lead data, contacts or
-  notes to git, to fixtures, or to a commit message.
-- **Do not add a second source adapter** unless a specific gap is named. One
-  working adapter beats four half-built ones.
-- **Never run `pnpm build` while `pnpm dev` is running.** They share
-  `.next`; the build overwrites the dev server's chunks and every page 500s with
-  `Cannot find module './NNN.js'`. Stop dev, `pnpm clean`, then rebuild.
+- **Fetching happens only in `src/sources/`**, invoked by a command the user
+  asks for. Biome refuses `fetch` anywhere else, and the UI reads only the Data
+  repo.
+- **Every fact has a source and a fetch date.** A field without both is a
+  rumour.
+- **An inferred email is never Verified.** Only a human confirming it reaches
+  the person makes it Verified (see `GLOSSARY.md`).
+- **Made-up data only in this repo**: code, tests, fixtures, issues, ADRs and
+  commit messages use invented companies and people, and data files live only
+  in the Example data repo under `examples/`. The pre-commit privacy check
+  (`scripts/privacy-check.ts`) refuses data-shaped files anywhere else. A
+  `data/` folder left over from v0 holds a real user's data: leave it unread
+  and uncommitted.
+- **Keep one source adapter, the YC importer.** Other Companies arrive through
+  `leadline add`; add a second adapter only for a specific, named gap.
 
 ## Where to change things
 
 The v1 layout (ADR-0006). Modules under `src/` are deep: import a module only
-through its root files, never its `lib/` or `tests/`.
+through its root files, never its `lib/` or `tests/`. Read `src/README.md`
+before adding a file under `src/`; `pnpm lint:boundaries` enforces it.
 
 | Task | Where |
 |---|---|
