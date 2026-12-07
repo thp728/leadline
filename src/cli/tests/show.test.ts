@@ -31,6 +31,8 @@ describe("leadline show", () => {
         teamSize,14,yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
         location,Port Avalon,yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
         oneLiner,"Northwind AI builds route planning for regional ferry operators: it reads tide tables, berth schedules and crew rosters, then proposes a day's sailings that a dispatcher can accept, edit or reject fro... (257 characters)",yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
+      people: []
+      opportunity: none
       help[2]: Run \`leadline show northwind-ai --full\` to see the full text,Run \`leadline list\` to see every Company
       "
     `);
@@ -71,6 +73,8 @@ describe("leadline show", () => {
       sources[1]{source,url,fetchedAt}:
         manual,null,"2026-12-01T10:00:00.000Z"
       facts: []
+      people: []
+      opportunity: none
       help[1]: Run \`leadline list\` to see every Company
       "
     `);

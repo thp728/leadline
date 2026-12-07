@@ -193,7 +193,7 @@ export function setStatus<C extends Pursued>(
     );
   }
 
-  checkFlags(change);
+  checkFlags(company.slug, change);
   if (status === opportunity.status) {
     if (status !== "parked" || change.until === opportunity.parkedUntil) {
       return unchanged();
@@ -240,28 +240,31 @@ export function setStatus<C extends Pursued>(
 }
 
 /** `--until` only and always with parked; `--reason` only on a close, and always on most. */
-function checkFlags({ status, until, reason }: StatusChange): void {
+function checkFlags(
+  slug: string,
+  { status, until, reason }: StatusChange,
+): void {
   if (status === "parked" && until === undefined) {
     throw new LeadlineError(
       "Parking needs a return date: give --until <YYYY-MM-DD>.",
-      ["Run `leadline status <slug> parked --until <YYYY-MM-DD>`"],
+      [`Run \`leadline status ${slug} parked --until <YYYY-MM-DD>\``],
     );
   }
   if (status !== "parked" && until !== undefined) {
     throw new LeadlineError(`--until is only for parked, not ${status}.`, [
-      `Run \`leadline status <slug> ${status}\` without --until`,
+      `Run \`leadline status ${slug} ${status}\` without --until`,
     ]);
   }
   if (REASON_REQUIRED.includes(status) && reason === undefined) {
     throw new LeadlineError(
       `Closing as ${status} needs a reason: give --reason <text>.`,
-      [`Run \`leadline status <slug> ${status} --reason <text>\``],
+      [`Run \`leadline status ${slug} ${status} --reason <text>\``],
     );
   }
   if (!isClosed(status) && reason !== undefined) {
     throw new LeadlineError(
       `--reason is only for closing, not for ${status}.`,
-      [`Run \`leadline status <slug> ${status}\` without --reason`],
+      [`Run \`leadline status ${slug} ${status}\` without --reason`],
     );
   }
 }

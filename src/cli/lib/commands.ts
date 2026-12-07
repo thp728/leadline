@@ -4,7 +4,10 @@ import { add } from "./add.ts";
 import type { Command } from "./command.ts";
 import { init } from "./init.ts";
 import { list } from "./list.ts";
+import { open } from "./open.ts";
+import { person } from "./person.ts";
 import { show } from "./show.ts";
+import { status } from "./status.ts";
 import { sync } from "./sync.ts";
 
 // biome-ignore format: one command per line, so commands added in parallel don't conflict
@@ -12,6 +15,9 @@ export const commands: readonly Command[] = [
   add,
   init,
   list,
+  open,
+  person,
   show,
+  status,
   sync,
 ];

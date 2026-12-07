@@ -3,6 +3,8 @@
 // the shapes the skill and tests pin live in one place (ADR-0004).
 import { type Company, CompanySchema } from "../../core/company.ts";
 import { LeadlineError } from "../../core/errors.ts";
+import { openOpportunityOf } from "../../core/opportunity.ts";
+import type { Status } from "../../core/transitions.ts";
 import { truncate } from "./output.ts";
 
 /** The columns every Company list shows; `--fields` adds to them. */
@@ -48,8 +50,7 @@ function cell(company: Company, column: string): unknown {
     case "verdict":
       return company.verdict ?? "unjudged";
     case "status":
-      // The open Opportunity's Status; until Opportunities exist, none is open.
-      return undefined;
+      return openOpportunityOf(company)?.status;
     default:
       return column in company
         ? company[column as keyof Company]
@@ -82,6 +83,81 @@ export function companyDetail(
       value: typeof value === "string" ? shorten(value) : value,
       ...from,
     })),
+    ...pursuitDetail(company, shorten),
   };
   return { detail, cut };
+}
+
+/**
+ * The People, each with the source of their details, then the latest
+ * Opportunity in full and any earlier ones in brief.
+ */
+function pursuitDetail(
+  company: Company,
+  shorten: (text: string) => string,
+): Record<string, unknown> {
+  const people = company.people.map((person) => ({
+    id: person.id,
+    name: person.name,
+    role: person.role ?? "-",
+    email: person.email ?? "-",
+    handle: person.handle ?? "-",
+    verified: person.verified,
+    source: person.sources.at(-1)?.source ?? "-",
+  }));
+  const latest = company.opportunities.at(-1);
+  if (!latest) return { people, opportunity: "none" };
+  const opportunity: Record<string, unknown> = {
+    id: latest.id,
+    status: latest.status,
+    openedOn: latest.openedOn,
+  };
+  if (latest.parkedUntil) {
+    opportunity.parkedFrom = latest.parkedFrom;
+    opportunity.parkedUntil = latest.parkedUntil;
+  }
+  if (latest.closedOn) {
+    opportunity.closedOn = latest.closedOn;
+    opportunity.closeReason = latest.closeReason
+      ? shorten(latest.closeReason)
+      : "-";
+  }
+  opportunity.nextAction = latest.nextAction
+    ? {
+        date: latest.nextAction.date,
+        action: shorten(latest.nextAction.action),
+      }
+    : "none";
+  const earlier = company.opportunities.slice(0, -1).map((each) => ({
+    id: each.id,
+    status: each.status,
+    openedOn: each.openedOn,
+    closedOn: each.closedOn ?? "-",
+    closeReason: each.closeReason ? shorten(each.closeReason) : "-",
+  }));
+  return earlier.length > 0
+    ? { people, opportunity, earlierOpportunities: earlier }
+    : { people, opportunity };
+}
+
+/**
+ * Every Opportunity at `status` across `companies`, as list rows: the
+ * Company's slug, the Status and the Next action's date, `-` when none. `of`
+ * counts every Opportunity, for the total.
+ */
+export function opportunityRows(
+  companies: readonly Company[],
+  status: Status,
+): { rows: Record<string, unknown>[]; of: number } {
+  const opportunities = companies.flatMap((company) =>
+    company.opportunities.map((opportunity) => ({ company, opportunity })),
+  );
+  const rows = opportunities
+    .filter(({ opportunity }) => opportunity.status === status)
+    .map(({ company, opportunity }) => ({
+      slug: company.slug,
+      status: opportunity.status,
+      next: opportunity.nextAction?.date ?? "-",
+    }));
+  return { rows, of: opportunities.length };
 }

@@ -22,8 +22,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 2 of 2
-      companies[2]{slug,name,verdict,status}:
+      "total: 3 of 3
+      companies[3]{slug,name,verdict,status}:
+        harbor-loom,Harbor Loom,unjudged,talking
         northwind-ai,Northwind AI,unjudged,"-"
         quill-labs,Quill Labs,unjudged,"-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
@@ -44,6 +45,12 @@ describe("leadline list", () => {
       {
         "companies": [
           {
+            "name": "Harbor Loom",
+            "slug": "harbor-loom",
+            "status": "talking",
+            "verdict": "unjudged",
+          },
+          {
             "name": "Northwind AI",
             "slug": "northwind-ai",
             "status": "-",
@@ -60,7 +67,7 @@ describe("leadline list", () => {
           "Run \`leadline show <slug>\` to see a Company's facts and sources",
           "Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name",
         ],
-        "total": "2 of 2",
+        "total": "3 of 3",
       }
     `);
   });
@@ -76,8 +83,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 2 of 2
-      companies[2]{slug,name,verdict,status,website,teamSize,batch}:
+      "total: 3 of 3
+      companies[3]{slug,name,verdict,status,website,teamSize,batch}:
+        harbor-loom,Harbor Loom,unjudged,talking,"https://harborloom.example","-","-"
         northwind-ai,Northwind AI,unjudged,"-","https://northwind.example",14,W26
         quill-labs,Quill Labs,unjudged,"-","https://quill.example","-","-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
