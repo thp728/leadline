@@ -23,7 +23,7 @@ describe("bare leadline", () => {
     expect(result.stdout).toMatchInlineSnapshot(`
       "bin: ~/src/leadline.ts
       description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
-      help[2]: Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline <command> --help\` to see a command's flags
+      help[3]: Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote,Run \`leadline <command> --help\` to see a command's flags
       "
     `);
   });
@@ -39,6 +39,7 @@ describe("bare leadline", () => {
         "description": "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next.",
         "help": [
           "Run \`leadline init\` to create a Data repo with a starting Profile",
+          "Run \`leadline sync\` to share the Data repo with your other machines through its Git remote",
           "Run \`leadline <command> --help\` to see a command's flags"
         ]
       }
@@ -93,8 +94,8 @@ describe("unknown commands and flags exit 2 with the error document", () => {
 
     expect(result.exitCode).toBe(2);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "error: leadline has no command \`bogus\`; its commands are init.
-      help[1]: Run \`leadline init\` to create a Data repo with a starting Profile
+      "error: leadline has no command \`bogus\`; its commands are init and sync.
+      help[2]: Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote
       "
     `);
   });
