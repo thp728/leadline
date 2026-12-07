@@ -23,7 +23,7 @@ describe("bare leadline", () => {
     expect(result.stdout).toMatchInlineSnapshot(`
       "bin: ~/src/leadline.ts
       description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
-      help[6]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline list\` to see every Company,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote,Run \`leadline <command> --help\` to see a command's flags
+      help[7]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline list\` to see every Company,Run \`leadline probe <slug>\` to find a Company's job board and open roles,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote,Run \`leadline <command> --help\` to see a command's flags
       "
     `);
   });
@@ -41,6 +41,7 @@ describe("bare leadline", () => {
           "Run \`leadline add <name> --website <url>\` to add a Company",
           "Run \`leadline init\` to create a Data repo with a starting Profile",
           "Run \`leadline list\` to see every Company",
+          "Run \`leadline probe <slug>\` to find a Company's job board and open roles",
           "Run \`leadline show <slug>\` to see a Company's facts and sources",
           "Run \`leadline sync\` to share the Data repo with your other machines through its Git remote",
           "Run \`leadline <command> --help\` to see a command's flags"
@@ -97,8 +98,8 @@ describe("unknown commands and flags exit 2 with the error document", () => {
 
     expect(result.exitCode).toBe(2);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "error: "leadline has no command \`bogus\`; its commands are add, init, list, show and sync."
-      help[5]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline list\` to see every Company,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote
+      "error: "leadline has no command \`bogus\`; its commands are add, init, list, probe, show and sync."
+      help[6]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline list\` to see every Company,Run \`leadline probe <slug>\` to find a Company's job board and open roles,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote
       "
     `);
   });

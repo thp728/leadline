@@ -4,6 +4,7 @@ import { add } from "./add.ts";
 import type { Command } from "./command.ts";
 import { init } from "./init.ts";
 import { list } from "./list.ts";
+import { probe } from "./probe.ts";
 import { show } from "./show.ts";
 import { sync } from "./sync.ts";
 
@@ -12,6 +13,7 @@ export const commands: readonly Command[] = [
   add,
   init,
   list,
+  probe,
   show,
   sync,
 ];

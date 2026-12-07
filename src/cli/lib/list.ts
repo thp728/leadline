@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readCompanies } from "../../data/companies.ts";
 import { openDataRepo } from "../../data/data-repo.ts";
+import { readProfile } from "../../data/profile.ts";
 import { defineCommand } from "./command.ts";
 import { companyColumns, companyRow } from "./company-views.ts";
 import { total } from "./output.ts";
@@ -32,7 +33,13 @@ export const list = defineCommand({
     const repo = await openDataRepo(dataDir, env);
     const companies = await readCompanies(repo);
     const columns = companyColumns(companies, input.fields);
-    const rows = companies.map((company) => companyRow(company, columns));
+    // The Profile marks matching roles, so it is read only for the roles column.
+    const profileRoles = columns.includes("roles")
+      ? (await readProfile(repo)).roles
+      : [];
+    const rows = companies.map((company) =>
+      companyRow(company, columns, profileRoles),
+    );
     if (rows.length === 0) {
       return {
         total: total(0, 0),

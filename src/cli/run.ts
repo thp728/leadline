@@ -5,10 +5,16 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { LeadlineError } from "../core/errors.ts";
+import type { Fetch } from "../sources/probe.ts";
 import type { Command, Flag } from "./lib/command.ts";
 import { commands } from "./lib/commands.ts";
 import { home } from "./lib/home.ts";
 import { type Document, errorDocument, render } from "./lib/output.ts";
+
+/** What a test may swap out. The bin passes none, so sources reach the real network. */
+export interface RunOptions {
+  readonly fetch?: Fetch | undefined;
+}
 
 export interface RunResult {
   readonly stdout: string;
@@ -40,6 +46,7 @@ export async function run(
   argv: readonly string[],
   env: NodeJS.ProcessEnv,
   today: string,
+  options: RunOptions = {},
 ): Promise<RunResult> {
   if (argv.length === 1 && argv[0] === "--version") {
     return { stdout: `${version}\n`, exitCode: 0 };
@@ -93,6 +100,7 @@ export async function run(
       env,
       today,
       dataDir: typeof dataDir === "string" ? dataDir : undefined,
+      fetch: options.fetch,
     });
     return { stdout: render(document, json), exitCode: 0 };
   } catch (error) {
