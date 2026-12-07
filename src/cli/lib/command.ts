@@ -20,6 +20,8 @@ export interface Context {
   readonly today: string;
   /** `--data-dir`, which every command accepts; pass it to `openDataRepo`. */
   readonly dataDir: string | undefined;
+  /** The fetch a `sources` entry point uses: tests inject one; unset means the global. */
+  readonly fetch: typeof globalThis.fetch | undefined;
 }
 
 export interface Command<Input = unknown> {
