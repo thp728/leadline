@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { LeadlineError } from "./errors.ts";
 import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
+import { VerdictSchema } from "./lib/verdict-schema.ts";
 import { domainOf, normalizeWebsite, slugify, unusedSlug } from "./slug.ts";
 
 export const COMPANY_SCHEMA_VERSION = 1;
@@ -32,12 +33,13 @@ export const CompanySchema = z.strictObject({
   sources: z.array(ProvenanceSchema).min(1),
   /** Keyed by fact name, such as `stage`, `teamSize`, `location`, `oneLiner` or `batch`. */
   facts: z.record(z.string(), FactSchema),
-  // Empty until the tickets that fill them land: probe (roles, probes), judge
-  // (verdict), person add (people) and open (opportunities). Each replaces its
-  // placeholder with the record's schema.
+  // Empty until the tickets that fill them land: probe (roles, probes), person
+  // add (people) and open (opportunities). Each replaces its placeholder with
+  // the record's schema.
   roles: z.null(),
   probes: z.array(z.never()),
-  verdict: z.null(),
+  /** Null until judged; `judge` overwrites it, and the Data repo's history keeps the old one. */
+  verdict: VerdictSchema.nullable(),
   people: z.array(z.never()),
   opportunities: z.array(z.never()),
 });

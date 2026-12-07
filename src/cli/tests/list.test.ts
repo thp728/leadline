@@ -22,8 +22,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 2 of 2
-      companies[2]{slug,name,verdict,status}:
+      "total: 3 of 3
+      companies[3]{slug,name,verdict,status}:
+        harbor-signal,Harbor Signal,strong,"-"
         northwind-ai,Northwind AI,unjudged,"-"
         quill-labs,Quill Labs,unjudged,"-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
@@ -44,6 +45,12 @@ describe("leadline list", () => {
       {
         "companies": [
           {
+            "name": "Harbor Signal",
+            "slug": "harbor-signal",
+            "status": "-",
+            "verdict": "strong",
+          },
+          {
             "name": "Northwind AI",
             "slug": "northwind-ai",
             "status": "-",
@@ -60,7 +67,7 @@ describe("leadline list", () => {
           "Run \`leadline show <slug>\` to see a Company's facts and sources",
           "Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name",
         ],
-        "total": "2 of 2",
+        "total": "3 of 3",
       }
     `);
   });
@@ -76,8 +83,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 2 of 2
-      companies[2]{slug,name,verdict,status,website,teamSize,batch}:
+      "total: 3 of 3
+      companies[3]{slug,name,verdict,status,website,teamSize,batch}:
+        harbor-signal,Harbor Signal,strong,"-","https://harbor-signal.example","-","-"
         northwind-ai,Northwind AI,unjudged,"-","https://northwind.example",14,W26
         quill-labs,Quill Labs,unjudged,"-","https://quill.example","-","-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
@@ -115,6 +123,81 @@ describe("leadline list", () => {
       companies: []
       empty: The Data repo has no Companies yet.
       help[1]: Run \`leadline add <name> --website <url>\` to add a Company
+      "
+    `);
+  });
+
+  test("--verdict shows only the Companies with that Verdict, with the total", async () => {
+    const dir = await exampleDataRepo();
+
+    const result = await run(
+      ["list", "--verdict", "strong", "--data-dir", dir],
+      await testEnv(),
+      TODAY,
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toMatchInlineSnapshot(`
+      "total: 1 of 3
+      companies[1]{slug,name,verdict,status}:
+        harbor-signal,Harbor Signal,strong,"-"
+      help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
+      "
+    `);
+  });
+
+  test("--unjudged shows only the Companies with no Verdict, with the total", async () => {
+    const dir = await exampleDataRepo();
+
+    const result = await run(
+      ["list", "--unjudged", "--data-dir", dir],
+      await testEnv(),
+      TODAY,
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toMatchInlineSnapshot(`
+      "total: 2 of 3
+      companies[2]{slug,name,verdict,status}:
+        northwind-ai,Northwind AI,unjudged,"-"
+        quill-labs,Quill Labs,unjudged,"-"
+      help[3]: Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline judge <slug> --verdict strong|maybe|no --reason <criterion>=<text>\` to judge one,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
+      "
+    `);
+  });
+
+  test("a Verdict filter that matches nothing says so", async () => {
+    const dir = await exampleDataRepo();
+
+    const result = await run(
+      ["list", "--verdict", "no", "--data-dir", dir],
+      await testEnv(),
+      TODAY,
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toMatchInlineSnapshot(`
+      "total: 0 of 3
+      companies: []
+      empty: No Company has a no Verdict.
+      help[1]: Run \`leadline list\` to see every Company
+      "
+    `);
+  });
+
+  test("--verdict and --unjudged together are refused", async () => {
+    const dir = await exampleDataRepo();
+
+    const result = await run(
+      ["list", "--verdict", "strong", "--unjudged", "--data-dir", dir],
+      await testEnv(),
+      TODAY,
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toMatchInlineSnapshot(`
+      "error: "--verdict and --unjudged contradict each other, since an unjudged Company has no Verdict; give one."
+      help[2]: Run \`leadline list --verdict strong\` to see the strong Companies,Run \`leadline list --unjudged\` to see the Companies not yet judged
       "
     `);
   });

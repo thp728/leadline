@@ -31,7 +31,8 @@ describe("leadline show", () => {
         teamSize,14,yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
         location,Port Avalon,yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
         oneLiner,"Northwind AI builds route planning for regional ferry operators: it reads tide tables, berth schedules and crew rosters, then proposes a day's sailings that a dispatcher can accept, edit or reject fro... (257 characters)",yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
-      help[2]: Run \`leadline show northwind-ai --full\` to see the full text,Run \`leadline list\` to see every Company
+      verdict: unjudged
+      help[3]: Run \`leadline show northwind-ai --full\` to see the full text,Run \`leadline judge northwind-ai --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it,Run \`leadline list\` to see every Company
       "
     `);
   });
@@ -71,6 +72,36 @@ describe("leadline show", () => {
       sources[1]{source,url,fetchedAt}:
         manual,null,"2026-12-01T10:00:00.000Z"
       facts: []
+      verdict: unjudged
+      help[2]: Run \`leadline judge quill-labs --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it,Run \`leadline list\` to see every Company
+      "
+    `);
+  });
+
+  test("prints the Verdict, the day judged and each Criterion's reason", async () => {
+    const dir = await exampleDataRepo();
+
+    const result = await run(
+      ["show", "harbor-signal", "--data-dir", dir],
+      await testEnv(),
+      TODAY,
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toMatchInlineSnapshot(`
+      "slug: harbor-signal
+      name: Harbor Signal
+      website: "https://harbor-signal.example"
+      sources[1]{source,url,fetchedAt}:
+        manual,null,"2026-11-30T09:15:00.000Z"
+      facts: []
+      verdict:
+        value: strong
+        judgedOn: 2026-12-02
+        reasons[3]{criterion,reason}:
+          ownership,The first product engineer would own the alerting pipeline
+          stage,unknown
+          team,Both founders built harbour telemetry for a decade
       help[1]: Run \`leadline list\` to see every Company
       "
     `);

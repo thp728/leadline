@@ -46,7 +46,7 @@ export function companyRow(
 function cell(company: Company, column: string): unknown {
   switch (column) {
     case "verdict":
-      return company.verdict ?? "unjudged";
+      return company.verdict?.value ?? "unjudged";
     case "status":
       // The open Opportunity's Status; until Opportunities exist, none is open.
       return undefined;
@@ -59,7 +59,7 @@ function cell(company: Company, column: string): unknown {
 
 /**
  * The detail document for `show`: the Company, then every fact with its source
- * and date. Text over the truncation limit is cut unless `full`; `cut` says
+ * and date, then the Verdict with its day and each Criterion's reason. Text over the truncation limit is cut unless `full`; `cut` says
  * whether anything was, so the caller can add a `--full` hint.
  */
 export function companyDetail(
@@ -82,6 +82,15 @@ export function companyDetail(
       value: typeof value === "string" ? shorten(value) : value,
       ...from,
     })),
+    verdict: company.verdict
+      ? {
+          value: company.verdict.value,
+          judgedOn: company.verdict.judgedOn,
+          reasons: Object.entries(company.verdict.reasons).map(
+            ([criterion, reason]) => ({ criterion, reason: shorten(reason) }),
+          ),
+        }
+      : "unjudged",
   };
   return { detail, cut };
 }
