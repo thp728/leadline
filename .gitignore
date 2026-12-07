@@ -1,12 +1,14 @@
 node_modules/
-.next/
-out/
+dist/
+coverage/
 *.log
+*.tgz
 
-# Personal data: leads, contacts, outreach history. Never committed.
+# v0 leftovers that may still sit, untracked, in an older checkout. Never committed.
+# data/ held a user's real leads and contacts; v1 keeps them in a separate Data repo (ADR-0003).
 data/*
 !data/.gitkeep
-
-# Generated mock corpus for UI work. Recreate with `pnpm mock`.
 data-mock/
+.next/
 .next-mock/
+out/
