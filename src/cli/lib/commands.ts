@@ -3,6 +3,7 @@
 import { add } from "./add.ts";
 import type { Command } from "./command.ts";
 import { init } from "./init.ts";
+import { judge } from "./judge.ts";
 import { list } from "./list.ts";
 import { show } from "./show.ts";
 import { sync } from "./sync.ts";
@@ -11,6 +12,7 @@ import { sync } from "./sync.ts";
 export const commands: readonly Command[] = [
   add,
   init,
+  judge,
   list,
   show,
   sync,

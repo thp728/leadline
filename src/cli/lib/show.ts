@@ -27,6 +27,11 @@ export const show = defineCommand({
     const help = cut
       ? [`Run \`leadline show ${company.slug} --full\` to see the full text`]
       : [];
+    if (!company.verdict) {
+      help.push(
+        `Run \`leadline judge ${company.slug} --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it`,
+      );
+    }
     help.push("Run `leadline list` to see every Company");
     return { ...detail, help };
   },
