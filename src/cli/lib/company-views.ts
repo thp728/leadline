@@ -4,8 +4,9 @@
 import { type Company, CompanySchema } from "../../core/company.ts";
 import { LeadlineError } from "../../core/errors.ts";
 import { openOpportunityOf } from "../../core/opportunity.ts";
+import { matchesProfileRole, type Roles } from "../../core/roles.ts";
 import type { Status } from "../../core/transitions.ts";
-import { truncate } from "./output.ts";
+import { total, truncate } from "./output.ts";
 
 /** The columns every Company list shows; `--fields` adds to them. */
 export const COMPANY_COLUMNS = ["slug", "name", "verdict", "status"] as const;
@@ -35,22 +36,33 @@ export function companyColumns(
   return [...new Set<string>([...COMPANY_COLUMNS, ...requested])];
 }
 
-/** One Company as a list row with `columns`, `-` standing for a value it lacks. */
+/**
+ * One Company as a list row with `columns`, `-` standing for a value it lacks.
+ * `profileRoles`, the Profile's target roles, mark the `roles` column's matches.
+ */
 export function companyRow(
   company: Company,
   columns: readonly string[],
+  profileRoles: readonly string[] = [],
 ): Record<string, unknown> {
   const row: Record<string, unknown> = {};
-  for (const column of columns) row[column] = cell(company, column) ?? "-";
+  for (const column of columns)
+    row[column] = cell(company, column, profileRoles) ?? "-";
   return row;
 }
 
-function cell(company: Company, column: string): unknown {
+function cell(
+  company: Company,
+  column: string,
+  profileRoles: readonly string[],
+): unknown {
   switch (column) {
     case "verdict":
       return company.verdict?.value ?? "unjudged";
     case "status":
       return openOpportunityOf(company)?.status;
+    case "roles":
+      return rolesSummary(company.roles, profileRoles);
     default:
       return column in company
         ? company[column as keyof Company]
@@ -60,14 +72,16 @@ function cell(company: Company, column: string): unknown {
 
 /**
  * The detail document for `show`: the Company, then every fact with its source
- * and date, then the Verdict with its day and each Criterion's reason, then
- * the People and Opportunities. Text over the truncation limit is cut unless
- * `full`; `cut` says whether anything was, so the caller can add a `--full`
- * hint.
+ * and date, then, once probed, its roles, marking those matching one of
+ * `profileRoles`, and its latest probes, then the Verdict with its day and each
+ * Criterion's reason, then the People and Opportunities. Text over the
+ * truncation limit is cut unless `full`; `cut` says whether anything was, so
+ * the caller can add a `--full` hint.
  */
 export function companyDetail(
   company: Company,
   full: boolean,
+  profileRoles: readonly string[] = [],
 ): { detail: Record<string, unknown>; cut: boolean } {
   let cut = false;
   const shorten = (text: string) => {
@@ -85,6 +99,7 @@ export function companyDetail(
       value: typeof value === "string" ? shorten(value) : value,
       ...from,
     })),
+    ...(company.probes.length > 0 && probeDetail(company, profileRoles)),
     verdict: company.verdict
       ? {
           value: company.verdict.value,
@@ -171,4 +186,47 @@ export function opportunityRows(
       next: opportunity.nextAction?.date ?? "-",
     }));
   return { rows, of: opportunities.length };
+}
+
+/** How many probes `show` prints, newest first. */
+const PROBES_SHOWN = 3;
+
+function probeDetail(
+  company: Company,
+  profileRoles: readonly string[],
+): Record<string, unknown> {
+  const { roles, probes } = company;
+  const latest = probes.slice(-PROBES_SHOWN).reverse();
+  return {
+    roles:
+      roles === null
+        ? "none found yet"
+        : {
+            ...roles,
+            items: roles.items.map((role) => ({
+              ...role,
+              matchesProfile: matchesProfileRole(role.title, profileRoles),
+            })),
+          },
+    ...(probes.length > latest.length && {
+      probesShown: total(latest.length, probes.length),
+    }),
+    probes: latest,
+  };
+}
+
+/**
+ * A Company's roles in a few words, such as `5 open, 2 matching`, where a
+ * match is a role whose title names one of the Profile's `profileRoles`.
+ * Undefined until a probe has found a board.
+ */
+export function rolesSummary(
+  roles: Roles | null,
+  profileRoles: readonly string[],
+): string | undefined {
+  if (roles === null) return undefined;
+  const matching = roles.items.filter(({ title }) =>
+    matchesProfileRole(title, profileRoles),
+  ).length;
+  return `${roles.items.length} open, ${matching} matching`;
 }

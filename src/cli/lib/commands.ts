@@ -8,6 +8,7 @@ import { judge } from "./judge.ts";
 import { list } from "./list.ts";
 import { open } from "./open.ts";
 import { person } from "./person.ts";
+import { probe } from "./probe.ts";
 import { show } from "./show.ts";
 import { status } from "./status.ts";
 import { sync } from "./sync.ts";
@@ -21,6 +22,7 @@ export const commands: readonly Command[] = [
   list,
   open,
   person,
+  probe,
   show,
   status,
   sync,

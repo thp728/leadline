@@ -4,6 +4,7 @@
 // for every source (ADR-0004), and it dedupes by domain.
 import { z } from "zod";
 import { LeadlineError } from "./errors.ts";
+import { ProbeSchema, RolesSchema } from "./lib/probe-schemas.ts";
 import { ProvenanceSchema, text } from "./lib/provenance.ts";
 import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
 import { VerdictSchema } from "./lib/verdict-schema.ts";
@@ -27,10 +28,10 @@ export const CompanySchema = z.strictObject({
   sources: z.array(ProvenanceSchema).min(1),
   /** Keyed by fact name, such as `stage`, `teamSize`, `location`, `oneLiner` or `batch`. */
   facts: z.record(z.string(), FactSchema),
-  // Empty until the ticket that fills them lands: probe (roles, probes). It
-  // replaces the placeholder with the record's schema.
-  roles: z.null(),
-  probes: z.array(z.never()),
+  /** The open roles on the Company's job board, from its latest successful probe; null until one finds a board. */
+  roles: RolesSchema.nullable(),
+  /** Every probe of the Company's website, oldest first, including those that found nothing or failed. */
+  probes: z.array(ProbeSchema),
   /** Null until judged; `judge` overwrites it, and the Data repo's history keeps the old one. */
   verdict: VerdictSchema.nullable(),
   people: z.array(PersonSchema),

@@ -1,6 +1,7 @@
 // The shape of one command in the table (ADR-0007). A command file exports one
 // `defineCommand({...})` and `commands.ts` lists it; nothing else registers it.
 import type { z } from "zod";
+import type { Fetch } from "../../sources/fetch.ts";
 import type { Document } from "./output.ts";
 
 export interface Flag {
@@ -20,8 +21,8 @@ export interface Context {
   readonly today: string;
   /** `--data-dir`, which every command accepts; pass it to `openDataRepo`. */
   readonly dataDir: string | undefined;
-  /** The fetch a `sources` entry point uses: tests inject one; unset means the global. */
-  readonly fetch: typeof globalThis.fetch | undefined;
+  /** The `fetch` sources use; unset means the real network. Tests pass a fake one. */
+  readonly fetch?: Fetch | undefined;
 }
 
 export interface Command<Input = unknown> {

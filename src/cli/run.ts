@@ -5,10 +5,16 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { LeadlineError } from "../core/errors.ts";
+import type { Fetch } from "../sources/fetch.ts";
 import type { Command, Flag } from "./lib/command.ts";
 import { commands } from "./lib/commands.ts";
 import { home } from "./lib/home.ts";
 import { type Document, errorDocument, render } from "./lib/output.ts";
+
+/** What a test may swap out. The bin passes none, so sources reach the real network. */
+export interface RunOptions {
+  readonly fetch?: Fetch | undefined;
+}
 
 export interface RunResult {
   readonly stdout: string;
@@ -30,11 +36,6 @@ const COMMON_FLAGS: Readonly<Record<string, Flag>> = {
 const { version } = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 ) as { version: string };
-
-/** What tests swap in. Unset, a source reaches the real network. */
-export interface RunOptions {
-  readonly fetch?: typeof globalThis.fetch;
-}
 
 /**
  * Runs one `leadline` command line. `argv` excludes node and the script, `env`

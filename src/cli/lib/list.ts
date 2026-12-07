@@ -5,6 +5,7 @@ import { STATUSES, type Status } from "../../core/transitions.ts";
 import { VERDICT_VALUES } from "../../core/verdict.ts";
 import { readCompanies } from "../../data/companies.ts";
 import { openDataRepo } from "../../data/data-repo.ts";
+import { readProfile } from "../../data/profile.ts";
 import { defineCommand } from "./command.ts";
 import {
   companyColumns,
@@ -73,7 +74,13 @@ export const list = defineCommand({
         ? verdict === null
         : !input.verdict || verdict?.value === input.verdict,
     );
-    const rows = shown.map((company) => companyRow(company, columns));
+    // The Profile marks matching roles, so it is read only for the roles column.
+    const profileRoles = columns.includes("roles")
+      ? (await readProfile(repo)).roles
+      : [];
+    const rows = shown.map((company) =>
+      companyRow(company, columns, profileRoles),
+    );
     if (companies.length === 0) {
       return {
         total: total(0, 0),

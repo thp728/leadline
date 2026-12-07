@@ -8,6 +8,7 @@ import type { AddCompanyInput, Fact } from "../core/company.ts";
 import { LeadlineError } from "../core/errors.ts";
 import type { Profile } from "../core/profile.ts";
 import { domainOf } from "../core/slug.ts";
+import type { Fetch } from "./fetch.ts";
 
 /** The community mirror of YC's directory, refreshed daily: hiring Companies only. */
 export const YC_HIRING_URL =
@@ -25,7 +26,7 @@ export interface YcImportOptions {
   /** At most this many Companies that pass the filters, newest batch first. */
   readonly limit: number;
   /** Injected by tests; unset means the global fetch. */
-  readonly fetch?: typeof globalThis.fetch | undefined;
+  readonly fetch?: Fetch | undefined;
 }
 
 export interface YcImport {
@@ -74,10 +75,7 @@ export async function readYcDirectory(
   };
 }
 
-async function fetchRows(
-  url: string,
-  fetchImpl: typeof globalThis.fetch,
-): Promise<Row[]> {
+async function fetchRows(url: string, fetchImpl: Fetch): Promise<Row[]> {
   const retry = "Run `leadline import yc` again later";
   let body: unknown;
   try {
