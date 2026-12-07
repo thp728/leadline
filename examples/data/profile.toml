@@ -1,0 +1,22 @@
+# The Example data repo's Profile: a made-up search that tests, development and
+# the public demo run on. Every value here is invented.
+
+schemaVersion = 1
+
+roles = ["Founding engineer", "Product engineer"]
+
+size = { min = 5, max = 150 }
+
+locations = ["Port Avalon", "Remote"]
+
+[[criteria]]
+id = "ownership"
+question = "Would the role own a real problem end to end?"
+
+[[criteria]]
+id = "stage"
+question = "Is the company at a stage worth joining now?"
+
+[[criteria]]
+id = "team"
+question = "Would I learn from the people I'd work with?"
