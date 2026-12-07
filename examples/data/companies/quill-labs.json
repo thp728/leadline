@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "slug": "quill-labs",
+  "name": "Quill Labs",
+  "website": "https://quill.example",
+  "domain": "quill.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-12-01T10:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": null,
+  "people": [],
+  "opportunities": []
+}
