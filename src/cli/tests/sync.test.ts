@@ -75,7 +75,9 @@ async function syncJson(dir: string, env: NodeJS.ProcessEnv) {
 const messages = (commits: { message: string }[]) =>
   commits.map(({ message }) => message);
 
-const SHA = /\b[0-9a-f]{7,40}\b/g;
+// TOON quotes a short SHA that reads as a number (all digits, or digits with
+// one `e`), so match the quoted form too or the snapshot flakes on the hash.
+const SHA = /"[0-9a-f]{7,40}"|\b[0-9a-f]{7,40}\b/g;
 
 describe("leadline sync", () => {
   test("two machines writing different Companies end with the same history", async () => {
