@@ -4,20 +4,14 @@
 // for every source (ADR-0004), and it dedupes by domain.
 import { z } from "zod";
 import { LeadlineError } from "./errors.ts";
+import { ProvenanceSchema, text } from "./lib/provenance.ts";
 import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
 import { VerdictSchema } from "./lib/verdict-schema.ts";
+import { OpportunitySchema } from "./opportunity.ts";
+import { PersonSchema } from "./person.ts";
 import { domainOf, normalizeWebsite, slugify, unusedSlug } from "./slug.ts";
 
 export const COMPANY_SCHEMA_VERSION = 1;
-
-const text = z.string().trim().min(1);
-
-/** Where something came from: a source label such as `manual` or `yc`, its URL if any, and when. */
-const ProvenanceSchema = z.strictObject({
-  source: text,
-  url: z.string().nullable(),
-  fetchedAt: z.iso.datetime(),
-});
 
 const FactSchema = z.strictObject({
   value: z.union([z.string(), z.number()]),
@@ -33,15 +27,14 @@ export const CompanySchema = z.strictObject({
   sources: z.array(ProvenanceSchema).min(1),
   /** Keyed by fact name, such as `stage`, `teamSize`, `location`, `oneLiner` or `batch`. */
   facts: z.record(z.string(), FactSchema),
-  // Empty until the tickets that fill them land: probe (roles, probes), person
-  // add (people) and open (opportunities). Each replaces its placeholder with
-  // the record's schema.
+  // Empty until the ticket that fills them lands: probe (roles, probes). It
+  // replaces the placeholder with the record's schema.
   roles: z.null(),
   probes: z.array(z.never()),
   /** Null until judged; `judge` overwrites it, and the Data repo's history keeps the old one. */
   verdict: VerdictSchema.nullable(),
-  people: z.array(z.never()),
-  opportunities: z.array(z.never()),
+  people: z.array(PersonSchema),
+  opportunities: z.array(OpportunitySchema),
 });
 
 export type Company = z.infer<typeof CompanySchema>;

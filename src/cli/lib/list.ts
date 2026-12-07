@@ -1,17 +1,23 @@
 import { z } from "zod";
+import type { Company } from "../../core/company.ts";
 import { LeadlineError } from "../../core/errors.ts";
+import { STATUSES, type Status } from "../../core/transitions.ts";
 import { VERDICT_VALUES } from "../../core/verdict.ts";
 import { readCompanies } from "../../data/companies.ts";
 import { openDataRepo } from "../../data/data-repo.ts";
 import { defineCommand } from "./command.ts";
-import { companyColumns, companyRow } from "./company-views.ts";
-import { total } from "./output.ts";
+import {
+  companyColumns,
+  companyRow,
+  opportunityRows,
+} from "./company-views.ts";
+import { type Document, total } from "./output.ts";
 
 export const list = defineCommand({
   name: "list",
   hint: "Run `leadline list` to see every Company",
   usage:
-    "leadline list [--verdict strong|maybe|no] [--unjudged] [--fields <field,...>]",
+    "leadline list [--verdict strong|maybe|no] [--unjudged] [--status <status>] [--fields <field,...>]",
   example: "leadline list --verdict strong --fields website,teamSize",
   flags: {
     verdict: {
@@ -28,10 +34,16 @@ export const list = defineCommand({
       value: "<field,...>",
       does: "Add columns: any Company field, such as website, or a fact name, such as teamSize",
     },
+    status: {
+      type: "string",
+      value: "<status>",
+      does: "List the Opportunities at this Status instead of Companies",
+    },
   },
   input: z.object({
     verdict: z.enum(VERDICT_VALUES).optional(),
     unjudged: z.boolean().default(false),
+    status: z.enum(STATUSES).optional(),
     fields: z
       .string()
       .optional()
@@ -54,6 +66,7 @@ export const list = defineCommand({
     }
     const repo = await openDataRepo(dataDir, env);
     const companies = await readCompanies(repo);
+    if (input.status) return opportunityList(companies, input.status, input);
     const columns = companyColumns(companies, input.fields);
     const shown = companies.filter(({ verdict }) =>
       input.unjudged
@@ -94,3 +107,41 @@ export const list = defineCommand({
     };
   },
 });
+
+/** `list --status`: the Opportunities at `status`, with "N of M" over every Opportunity. */
+function opportunityList(
+  companies: readonly Company[],
+  status: Status,
+  companyFilters: {
+    readonly fields: readonly string[];
+    readonly verdict?: string | undefined;
+    readonly unjudged: boolean;
+  },
+): Document {
+  if (companyFilters.fields.length > 0) {
+    throw new LeadlineError(
+      "--fields adds Company columns, so it can't be given with --status.",
+      ["Run `leadline list --status <status>` without --fields"],
+    );
+  }
+  if (companyFilters.verdict || companyFilters.unjudged) {
+    throw new LeadlineError(
+      "--verdict and --unjudged filter Companies, so they can't be given with --status.",
+      ["Run `leadline list --status <status>` without --verdict or --unjudged"],
+    );
+  }
+  const { rows, of } = opportunityRows(companies, status);
+  const help = [
+    "Run `leadline show <slug>` to see a Company and its Opportunity",
+    "Run `leadline status <slug> <status>` to move an Opportunity on",
+  ];
+  if (rows.length === 0) {
+    return {
+      total: total(0, of),
+      opportunities: [],
+      empty: `No Opportunity is ${status}.`,
+      help,
+    };
+  }
+  return { total: total(rows.length, of), opportunities: rows, help };
+}

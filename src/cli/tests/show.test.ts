@@ -32,6 +32,8 @@ describe("leadline show", () => {
         location,Port Avalon,yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
         oneLiner,"Northwind AI builds route planning for regional ferry operators: it reads tide tables, berth schedules and crew rosters, then proposes a day's sailings that a dispatcher can accept, edit or reject fro... (257 characters)",yc,"https://yc.example/companies/northwind-ai","2026-11-28T08:30:00.000Z"
       verdict: unjudged
+      people: []
+      opportunity: none
       help[3]: Run \`leadline show northwind-ai --full\` to see the full text,Run \`leadline judge northwind-ai --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it,Run \`leadline list\` to see every Company
       "
     `);
@@ -73,6 +75,8 @@ describe("leadline show", () => {
         manual,null,"2026-12-01T10:00:00.000Z"
       facts: []
       verdict: unjudged
+      people: []
+      opportunity: none
       help[2]: Run \`leadline judge quill-labs --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it,Run \`leadline list\` to see every Company
       "
     `);
@@ -102,6 +106,8 @@ describe("leadline show", () => {
           ownership,The first product engineer would own the alerting pipeline
           stage,unknown
           team,Both founders built harbour telemetry for a decade
+      people: []
+      opportunity: none
       help[1]: Run \`leadline list\` to see every Company
       "
     `);

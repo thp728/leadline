@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "slug": "harbor-loom",
+  "name": "Harbor Loom",
+  "website": "https://harborloom.example",
+  "domain": "harborloom.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-09-14T11:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": null,
+  "people": [
+    {
+      "id": "mara-okafor",
+      "name": "Mara Okafor",
+      "role": "Founder",
+      "handle": null,
+      "email": "mara@harborloom.example",
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://harborloom.example/team",
+          "fetchedAt": "2026-09-14T11:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "lost",
+      "openedOn": "2026-09-14",
+      "closedOn": "2026-10-20",
+      "closeReason": "no reply",
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": null,
+      "links": [],
+      "moves": []
+    },
+    {
+      "id": 2,
+      "status": "talking",
+      "openedOn": "2026-11-30",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "send the founder a short note on the pilot",
+        "date": "2026-12-09"
+      },
+      "links": [],
+      "moves": []
+    }
+  ]
+}

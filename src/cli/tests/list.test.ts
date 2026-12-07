@@ -22,8 +22,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 3 of 3
-      companies[3]{slug,name,verdict,status}:
+      "total: 4 of 4
+      companies[4]{slug,name,verdict,status}:
+        harbor-loom,Harbor Loom,unjudged,talking
         harbor-signal,Harbor Signal,strong,"-"
         northwind-ai,Northwind AI,unjudged,"-"
         quill-labs,Quill Labs,unjudged,"-"
@@ -44,6 +45,12 @@ describe("leadline list", () => {
     expect(JSON.parse(result.stdout)).toMatchInlineSnapshot(`
       {
         "companies": [
+          {
+            "name": "Harbor Loom",
+            "slug": "harbor-loom",
+            "status": "talking",
+            "verdict": "unjudged",
+          },
           {
             "name": "Harbor Signal",
             "slug": "harbor-signal",
@@ -67,7 +74,7 @@ describe("leadline list", () => {
           "Run \`leadline show <slug>\` to see a Company's facts and sources",
           "Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name",
         ],
-        "total": "3 of 3",
+        "total": "4 of 4",
       }
     `);
   });
@@ -83,8 +90,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 3 of 3
-      companies[3]{slug,name,verdict,status,website,teamSize,batch}:
+      "total: 4 of 4
+      companies[4]{slug,name,verdict,status,website,teamSize,batch}:
+        harbor-loom,Harbor Loom,unjudged,talking,"https://harborloom.example","-","-"
         harbor-signal,Harbor Signal,strong,"-","https://harbor-signal.example","-","-"
         northwind-ai,Northwind AI,unjudged,"-","https://northwind.example",14,W26
         quill-labs,Quill Labs,unjudged,"-","https://quill.example","-","-"
@@ -138,7 +146,7 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 1 of 3
+      "total: 1 of 4
       companies[1]{slug,name,verdict,status}:
         harbor-signal,Harbor Signal,strong,"-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
@@ -157,8 +165,9 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 2 of 3
-      companies[2]{slug,name,verdict,status}:
+      "total: 3 of 4
+      companies[3]{slug,name,verdict,status}:
+        harbor-loom,Harbor Loom,unjudged,talking
         northwind-ai,Northwind AI,unjudged,"-"
         quill-labs,Quill Labs,unjudged,"-"
       help[3]: Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline judge <slug> --verdict strong|maybe|no --reason <criterion>=<text>\` to judge one,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
@@ -177,7 +186,7 @@ describe("leadline list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 0 of 3
+      "total: 0 of 4
       companies: []
       empty: No Company has a no Verdict.
       help[1]: Run \`leadline list\` to see every Company
