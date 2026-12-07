@@ -34,3 +34,26 @@ export function displayPath(path: string, home: string | undefined): string {
   if (path === home) return "~";
   return path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
 }
+
+/** The total line every list reports (ADR-0004): `2 of 40`. */
+export function total(shown: number, of: number): string {
+  return `${shown} of ${of}`;
+}
+
+/** Text longer than this is cut unless `--full` is given (ADR-0004). */
+export const TRUNCATE_AT = 200;
+
+/**
+ * `text`, or its first TRUNCATE_AT characters with its full length when it is
+ * longer and `full` is false. `cut` says whether to add a `--full` hint.
+ */
+export function truncate(
+  text: string,
+  full: boolean,
+): { text: string; cut: boolean } {
+  if (full || text.length <= TRUNCATE_AT) return { text, cut: false };
+  return {
+    text: `${text.slice(0, TRUNCATE_AT)}... (${text.length} characters)`,
+    cut: true,
+  };
+}
