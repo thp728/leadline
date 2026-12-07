@@ -1,0 +1,191 @@
+// The dispatcher (ADR-0007): finds the command, parses its flags strictly,
+// validates them, runs the handler and renders the result. Exit 0 on success,
+// 1 on an error, 2 on an unknown command or flag or a line that doesn't parse.
+// Nothing prompts, and stderr carries only debug output.
+import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { LeadlineError } from "../core/errors.ts";
+import type { Command, Flag } from "./lib/command.ts";
+import { commands } from "./lib/commands.ts";
+import { home } from "./lib/home.ts";
+import { type Document, errorDocument, render } from "./lib/output.ts";
+
+export interface RunResult {
+  readonly stdout: string;
+  readonly exitCode: 0 | 1 | 2;
+}
+
+/** Flags every command accepts, listed after its own in `--help`. */
+const COMMON_FLAGS: Readonly<Record<string, Flag>> = {
+  "data-dir": {
+    type: "string",
+    value: "<path>",
+    does: "Use the Data repo in this folder",
+  },
+  json: { type: "boolean", does: "Print JSON instead of TOON" },
+  help: { type: "boolean", does: "Show this help" },
+};
+
+// Two folders up: the package root, from src/cli/ in development and dist/cli/ once built.
+const { version } = JSON.parse(
+  readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+) as { version: string };
+
+/**
+ * Runs one `leadline` command line. `argv` excludes node and the script, `env`
+ * is the environment the lookup and Git read, and `today` is the user's local
+ * day as `YYYY-MM-DD`.
+ */
+export async function run(
+  argv: readonly string[],
+  env: NodeJS.ProcessEnv,
+  today: string,
+): Promise<RunResult> {
+  if (argv.length === 1 && argv[0] === "--version") {
+    return { stdout: `${version}\n`, exitCode: 0 };
+  }
+  const json = argv.includes("--json");
+  const fail = (exitCode: 1 | 2, message: string, help: readonly string[]) => ({
+    stdout: render(errorDocument(message, help), json),
+    exitCode,
+  });
+
+  const [first, ...rest] = argv;
+  const named = first !== undefined && !first.startsWith("-");
+  const command = named
+    ? commands.find((candidate) => candidate.name === first)
+    : home;
+  if (command === undefined) {
+    return fail(
+      2,
+      `leadline has no command \`${first}\`; its commands are ${list(commands.map(({ name }) => name))}.`,
+      [...commands.map(({ hint }) => hint)],
+    );
+  }
+
+  const parsed = parseLine(command, named ? rest : argv);
+  if ("error" in parsed) return fail(2, parsed.error, [helpHint(command)]);
+  const { values, positionals } = parsed;
+  if (values.help)
+    return { stdout: render(helpDocument(command), json), exitCode: 0 };
+
+  const fields: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(values)) {
+    if (!(name in COMMON_FLAGS)) fields[name] = value;
+  }
+  (command.positionals ?? []).forEach((name, i) => {
+    fields[name] = positionals[i];
+  });
+  const input = command.input.safeParse(fields);
+  if (!input.success) {
+    const [issue] = input.error.issues;
+    const field = issue?.path.join(".");
+    return fail(
+      1,
+      `${commandLine(command)} got a bad ${field || "input"}: ${issue?.message ?? "invalid"}.`,
+      [helpHint(command)],
+    );
+  }
+
+  try {
+    const dataDir = values["data-dir"];
+    const document: Document = await command.handle(input.data, {
+      env,
+      today,
+      dataDir: typeof dataDir === "string" ? dataDir : undefined,
+    });
+    return { stdout: render(document, json), exitCode: 0 };
+  } catch (error) {
+    if (error instanceof LeadlineError)
+      return fail(1, error.message, error.help);
+    process.stderr.write(`${(error as Error).stack ?? String(error)}\n`);
+    return fail(
+      1,
+      `Leadline hit an unexpected error: ${(error as Error).message}`,
+      [
+        "Run the command again; if it fails the same way, report it at https://github.com/thp728/leadline/issues",
+      ],
+    );
+  }
+}
+
+type ParsedLine =
+  | { values: Record<string, unknown>; positionals: string[] }
+  | { error: string };
+
+/** Parses flags strictly (ADR-0007), turning each parse failure into one sentence. */
+function parseLine(command: Command, args: readonly string[]): ParsedLine {
+  const flags = { ...command.flags, ...COMMON_FLAGS };
+  const options = Object.fromEntries(
+    Object.entries(flags).map(([name, flag]) => [
+      name,
+      { type: flag.type, multiple: flag.multiple ?? false },
+    ]),
+  );
+  const accepted = (command.positionals ?? []).length;
+  try {
+    const { values, positionals } = parseArgs({
+      args: [...args],
+      options,
+      strict: true,
+      allowPositionals: true,
+    });
+    if (positionals.length > accepted) {
+      return {
+        error:
+          accepted === 0
+            ? `${commandLine(command)} takes no arguments, but got \`${positionals[0]}\`.`
+            : `${commandLine(command)} takes ${accepted} argument${accepted === 1 ? "" : "s"}, ${list(command.positionals?.map((name) => `<${name}>`) ?? [])}, but got ${positionals.length}.`,
+      };
+    }
+    return { values, positionals };
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+      // A lenient pass finds which flag it was, without parsing Node's message.
+      const { tokens } = parseArgs({
+        args: [...args],
+        options,
+        strict: false,
+        allowPositionals: true,
+        tokens: true,
+      });
+      const unknown = tokens.find(
+        (token) => token.kind === "option" && !(token.name in options),
+      );
+      const flag = unknown?.kind === "option" ? unknown.rawName : "that flag";
+      return {
+        error: `${commandLine(command)} has no flag ${flag}; it accepts ${list(Object.keys(flags).map((name) => `--${name}`))}.`,
+      };
+    }
+    if (code?.startsWith("ERR_PARSE_ARGS_")) {
+      return { error: `${commandLine(command)}: ${(error as Error).message}` };
+    }
+    throw error;
+  }
+}
+
+function helpDocument(command: Command): Record<string, unknown> {
+  const flags = { ...command.flags, ...COMMON_FLAGS };
+  return {
+    usage: command.usage,
+    flags: Object.entries(flags).map(([name, flag]) => ({
+      flag: `--${name}${flag.value ? ` ${flag.value}` : ""}${flag.multiple ? " (repeatable)" : ""}`,
+      does: flag.does,
+    })),
+    example: command.example,
+  };
+}
+
+function commandLine(command: Command): string {
+  return command.name ? `leadline ${command.name}` : "leadline";
+}
+
+function helpHint(command: Command): string {
+  return `Run \`${commandLine(command)} --help\` to see its flags`;
+}
+
+function list(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}

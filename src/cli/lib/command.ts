@@ -1,0 +1,46 @@
+// The shape of one command in the table (ADR-0007). A command file exports one
+// `defineCommand({...})` and `commands.ts` lists it; nothing else registers it.
+import type { z } from "zod";
+import type { Document } from "./output.ts";
+
+export interface Flag {
+  readonly type: "string" | "boolean";
+  /** Repeatable, such as `judge --reason`. Its value is then a string[]. */
+  readonly multiple?: boolean;
+  /** The value's placeholder in `--help`, such as `<url>`. */
+  readonly value?: string;
+  /** What the flag does, for `--help`. */
+  readonly does: string;
+}
+
+/** What every handler gets besides its own input. */
+export interface Context {
+  readonly env: NodeJS.ProcessEnv;
+  /** The user's local calendar day, `YYYY-MM-DD`. */
+  readonly today: string;
+  /** `--data-dir`, which every command accepts; pass it to `openDataRepo`. */
+  readonly dataDir: string | undefined;
+}
+
+export interface Command<Input = unknown> {
+  /** The word after `leadline`, such as `init`. */
+  readonly name: string;
+  /** One help[] line pointing at this command, for the home view and unknown-command errors. */
+  readonly hint: string;
+  /** The `--help` usage line, such as `leadline add <name> --website <url>`. */
+  readonly usage: string;
+  /** One example invocation for `--help`. */
+  readonly example: string;
+  /** Positional argument names, in order. Each becomes an input field. */
+  readonly positionals?: readonly string[];
+  /** This command's own flags. `--data-dir`, `--json` and `--help` come with every command. */
+  readonly flags: Readonly<Record<string, Flag>>;
+  /** Validates the parsed flags and positionals, keyed by name. A failure exits 1, naming the field. */
+  readonly input: z.ZodType<Input>;
+  handle(input: Input, context: Context): Promise<Document>;
+}
+
+/** Declares a command, inferring its input type from its schema. */
+export function defineCommand<Input>(command: Command<Input>): Command<Input> {
+  return command;
+}
