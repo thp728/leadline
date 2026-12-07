@@ -125,6 +125,86 @@ describe("addCompany", () => {
   });
 });
 
+describe("addCompany with facts", () => {
+  const fact = (value: string | number, from = YC) => ({ value, ...from });
+
+  test("a new Company keeps the facts its source gave", () => {
+    const result = addCompany([], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: YC,
+      facts: { batch: fact("Fall 2026"), teamSize: fact(12) },
+    });
+
+    expect(result.outcome).toBe("added");
+    expect(result.company.facts).toEqual({
+      batch: fact("Fall 2026"),
+      teamSize: fact(12),
+    });
+  });
+
+  test("a new source on a known domain adds its new facts and keeps the existing ones", () => {
+    const acme = addCompany([], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: MANUAL,
+      facts: { teamSize: fact(9, MANUAL) },
+    }).company;
+
+    const result = addCompany([acme], {
+      name: "Acme",
+      website: "acme.example",
+      source: YC,
+      facts: { teamSize: fact(12), stage: fact("Seed") },
+    });
+
+    expect(result.outcome).toBe("source-added");
+    expect(result.company.sources).toEqual([MANUAL, YC]);
+    expect(result.company.facts).toEqual({
+      teamSize: fact(9, MANUAL),
+      stage: fact("Seed"),
+    });
+  });
+
+  test("the same source with a fact it lacked before records that fact", () => {
+    const acme = addCompany([], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: YC,
+      facts: { batch: fact("Fall 2026") },
+    }).company;
+
+    const result = addCompany([acme], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: YC,
+      facts: { batch: fact("Fall 2026"), stage: fact("Seed") },
+    });
+
+    expect(result.outcome).toBe("facts-added");
+    expect(result.company.sources).toEqual([YC]);
+    expect(Object.keys(result.company.facts)).toEqual(["batch", "stage"]);
+  });
+
+  test("the same source with only facts already recorded changes nothing", () => {
+    const acme = addCompany([], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: YC,
+      facts: { batch: fact("Fall 2026") },
+    }).company;
+
+    const result = addCompany([acme], {
+      name: "Acme Robotics",
+      website: "acme.example",
+      source: YC,
+      facts: { batch: fact("Spring 2027") },
+    });
+
+    expect(result).toEqual({ outcome: "unchanged", company: acme });
+  });
+});
+
 describe("parseCompany", () => {
   const acme = added([], "Acme Robotics", "acme.example");
 
