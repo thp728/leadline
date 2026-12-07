@@ -50,3 +50,160 @@ export async function commitFiles(
     env,
   );
 }
+
+/** The names of the repo's remotes, such as `["origin"]`. */
+export async function remotes(
+  dir: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string[]> {
+  return lines(await git(dir, ["remote"], env));
+}
+
+/** The paths with uncommitted changes, untracked files included, sorted. */
+export async function uncommittedFiles(
+  dir: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string[]> {
+  const entries = (
+    await git(
+      dir,
+      ["status", "--porcelain=v1", "-z", "--untracked-files=all"],
+      env,
+    )
+  ).split("\0");
+  const paths: string[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (!entry) continue;
+    paths.push(entry.slice(3));
+    // A rename or copy is followed by its original path, which is changed too.
+    if (entry[0] === "R" || entry[0] === "C") {
+      const from = entries[++i];
+      if (from) paths.push(from);
+    }
+  }
+  return paths.sort();
+}
+
+/** The checked-out branch, or undefined on a detached HEAD. */
+export async function currentBranch(
+  dir: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string | undefined> {
+  return (
+    await gitOrUndefined(
+      dir,
+      ["symbolic-ref", "--quiet", "--short", "HEAD"],
+      env,
+    )
+  )?.trim();
+}
+
+/** A Git config value, such as `branch.main.remote`, or undefined when unset. */
+export async function configValue(
+  dir: string,
+  key: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string | undefined> {
+  return (await gitOrUndefined(dir, ["config", "--get", key], env))?.trim();
+}
+
+/** Fetches `remote`, updating its remote-tracking branches. */
+export async function fetchRemote(
+  dir: string,
+  remote: string,
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  await git(dir, ["fetch", "--quiet", remote], env);
+}
+
+/** The commit `ref` names, or undefined when it names none. */
+export async function resolveCommit(
+  dir: string,
+  ref: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string | undefined> {
+  return (
+    await gitOrUndefined(
+      dir,
+      ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`],
+      env,
+    )
+  )?.trim();
+}
+
+/** The commits reachable from `tip` but not from `base` (all of them without one), oldest first. */
+export async function commitsBetween(
+  dir: string,
+  base: string | undefined,
+  tip: string,
+  env: NodeJS.ProcessEnv,
+): Promise<{ commit: string; message: string }[]> {
+  const range = base === undefined ? tip : `${base}..${tip}`;
+  const out = await git(
+    dir,
+    ["log", "--reverse", "--format=%h%x09%s", range, "--"],
+    env,
+  );
+  return lines(out).map((line) => {
+    const tab = line.indexOf("\t");
+    return { commit: line.slice(0, tab), message: line.slice(tab + 1) };
+  });
+}
+
+/**
+ * Rebases the current branch onto `onto`. On a conflict it aborts the rebase,
+ * leaving the branch and working tree as they were, and returns the
+ * conflicting paths; on success it returns none.
+ */
+export async function rebaseOnto(
+  dir: string,
+  onto: string,
+  env: NodeJS.ProcessEnv,
+): Promise<{ conflicts: string[] }> {
+  try {
+    await git(dir, ["rebase", "--quiet", onto], env);
+    return { conflicts: [] };
+  } catch (error) {
+    const conflicts = lines(
+      (await gitOrUndefined(
+        dir,
+        ["diff", "--name-only", "--diff-filter=U"],
+        env,
+      )) ?? "",
+    );
+    await gitOrUndefined(dir, ["rebase", "--abort"], env);
+    if (conflicts.length === 0) throw error;
+    return { conflicts };
+  }
+}
+
+/** Pushes HEAD to `branch` on `remote`. */
+export async function pushBranch(
+  dir: string,
+  remote: string,
+  branch: string,
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  await git(dir, ["push", "--quiet", remote, `HEAD:refs/heads/${branch}`], env);
+}
+
+/** Runs a Git command whose failure is an answer, such as an unset config key. */
+async function gitOrUndefined(
+  dir: string,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+): Promise<string | undefined> {
+  try {
+    const { stdout } = await execFileAsync("git", ["-C", dir, ...args], {
+      env,
+    });
+    return stdout;
+  } catch {
+    return undefined;
+  }
+}
+
+function lines(stdout: string): string[] {
+  return stdout.split("\n").filter(Boolean);
+}
