@@ -31,6 +31,11 @@ const { version } = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 ) as { version: string };
 
+/** What tests swap in. Unset, a source reaches the real network. */
+export interface RunOptions {
+  readonly fetch?: typeof globalThis.fetch;
+}
+
 /**
  * Runs one `leadline` command line. `argv` excludes node and the script, `env`
  * is the environment the lookup and Git read, and `today` is the user's local
@@ -40,6 +45,7 @@ export async function run(
   argv: readonly string[],
   env: NodeJS.ProcessEnv,
   today: string,
+  options: RunOptions = {},
 ): Promise<RunResult> {
   if (argv.length === 1 && argv[0] === "--version") {
     return { stdout: `${version}\n`, exitCode: 0 };
@@ -93,6 +99,7 @@ export async function run(
       env,
       today,
       dataDir: typeof dataDir === "string" ? dataDir : undefined,
+      fetch: options.fetch,
     });
     return { stdout: render(document, json), exitCode: 0 };
   } catch (error) {

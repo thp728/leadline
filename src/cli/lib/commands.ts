@@ -2,6 +2,7 @@
 // its import and one line in the list here, each in alphabetical order.
 import { add } from "./add.ts";
 import type { Command } from "./command.ts";
+import { importCommand } from "./import.ts";
 import { init } from "./init.ts";
 import { judge } from "./judge.ts";
 import { list } from "./list.ts";
@@ -14,6 +15,7 @@ import { sync } from "./sync.ts";
 // biome-ignore format: one command per line, so commands added in parallel don't conflict
 export const commands: readonly Command[] = [
   add,
+  importCommand,
   init,
   judge,
   list,

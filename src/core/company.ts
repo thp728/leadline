@@ -51,22 +51,26 @@ export interface AddCompanyInput {
   readonly name: string;
   readonly website: string;
   readonly source: CompanySource;
+  /** Facts the source gives, keyed by name, each carrying its own provenance. */
+  readonly facts?: Readonly<Record<string, Fact>>;
 }
 
 /**
  * What `add` did: `added` a new Company, `source-added` a new source to the
- * Company that owns the domain, or `unchanged` because that source already
- * added it. Only `unchanged` leaves nothing to write.
+ * Company that owns the domain, `facts-added` facts that source hadn't given
+ * before, or `unchanged` because that source already added it with those facts.
+ * Only `unchanged` leaves nothing to write.
  */
 export interface AddCompanyResult {
-  readonly outcome: "added" | "source-added" | "unchanged";
+  readonly outcome: "added" | "source-added" | "facts-added" | "unchanged";
   readonly company: Company;
 }
 
 /**
  * Adds a Company to `companies`, or records a new source on the one that owns
  * the website's domain. A new Company whose name gives a taken slug gets `-2`,
- * then `-3`. Pure: the caller writes and commits the result.
+ * then `-3`. On a known domain, facts it already has are kept and only new fact
+ * names are added. Pure: the caller writes and commits the result.
  */
 export function addCompany(
   companies: readonly Company[],
@@ -81,14 +85,25 @@ export function addCompany(
       ],
     );
   }
+  const facts = input.facts ?? {};
   const existing = companies.find((company) => company.domain === domain);
   if (existing) {
+    const newFacts = Object.entries(facts).filter(
+      ([name]) => !(name in existing.facts),
+    );
+    const merged = { ...existing.facts, ...Object.fromEntries(newFacts) };
     if (existing.sources.some(({ source }) => source === input.source.source)) {
-      return { outcome: "unchanged", company: existing };
+      return newFacts.length === 0
+        ? { outcome: "unchanged", company: existing }
+        : { outcome: "facts-added", company: { ...existing, facts: merged } };
     }
     return {
       outcome: "source-added",
-      company: { ...existing, sources: [...existing.sources, input.source] },
+      company: {
+        ...existing,
+        sources: [...existing.sources, input.source],
+        facts: merged,
+      },
     };
   }
 
@@ -109,7 +124,7 @@ export function addCompany(
       website: normalizeWebsite(input.website),
       domain,
       sources: [input.source],
-      facts: {},
+      facts: { ...facts },
       roles: null,
       probes: [],
       verdict: null,
