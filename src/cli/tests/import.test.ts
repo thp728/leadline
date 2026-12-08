@@ -12,7 +12,7 @@ import {
 } from "../../../examples/example-data-repo.ts";
 import type { Company } from "../../core/company.ts";
 import { run } from "../run.ts";
-import { fakeFetch } from "./yc-directory.ts";
+import { fakeFetch, YC_DIRECTORY } from "./yc-directory.ts";
 
 const TODAY = EXAMPLE_TODAY;
 
@@ -182,6 +182,27 @@ describe("leadline import yc", () => {
       "
     `);
     expect(git(dir, "log", "-1", "--format=%s")).toBe("import yc: 2 added\n");
+  });
+
+  test("a row with neither url nor slug has no YC page to source its facts, so it is filtered out", async () => {
+    const dir = await exampleDataRepo();
+    const [lanternfish] = YC_DIRECTORY;
+    const { url: _url, slug: _slug, ...pageless } = lanternfish ?? {};
+
+    const result = await run(
+      ["import", "yc", "--data-dir", dir, "--json"],
+      await testEnv(),
+      TODAY,
+      { fetch: fakeFetch([pageless]) },
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      read: 1,
+      added: [],
+      filteredOut: 1,
+    });
+    expect(git(dir, "log", "--format=%s")).toBe("example: data repo\n");
   });
 
   test("a directory that answers with an error imports nothing and exits 1", async () => {

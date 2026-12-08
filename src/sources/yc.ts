@@ -34,7 +34,7 @@ export interface YcImport {
   readonly candidates: readonly AddCompanyInput[];
   /** How many Companies the directory listed. */
   readonly read: number;
-  /** Failed a filter, or had no name or website to file a Company under. */
+  /** Failed a filter, or had no name, website or YC page to file a Company under. */
   readonly filteredOut: number;
   /** Passed the filters but fell beyond the limit. */
   readonly overLimit: number;
@@ -113,8 +113,17 @@ async function fetchRows(url: string, fetchImpl: Fetch): Promise<Row[]> {
   });
 }
 
+/** A row needs a name and website to file a Company under, and a YC page to source its facts. */
 function usable(row: Row): boolean {
-  return Boolean(row.name && domainOf(row.website ?? ""));
+  return Boolean(row.name && domainOf(row.website ?? "") && ycPage(row));
+}
+
+/** The Company's YC page: the row's url, or one built from its slug. */
+function ycPage(row: Row): string | undefined {
+  if (row.url) return row.url;
+  return row.slug
+    ? `https://www.ycombinator.com/companies/${row.slug}`
+    : undefined;
 }
 
 /**
@@ -161,10 +170,7 @@ function newestBatchFirst(a: Row, b: Row): number {
 }
 
 function candidate(row: Row, fetchedAt: string): AddCompanyInput {
-  const url =
-    row.url ??
-    (row.slug ? `https://www.ycombinator.com/companies/${row.slug}` : null);
-  const from = { source: SOURCE, url, fetchedAt };
+  const from = { source: SOURCE, url: ycPage(row) ?? null, fetchedAt };
   const values: Record<string, string | number | null | undefined> = {
     batch: row.batch,
     teamSize: row.team_size,
