@@ -81,7 +81,10 @@ const messages = (commits: { message: string }[]) =>
 const SHA = /"[0-9a-f]{7,40}"|\b[0-9a-f]{7,40}\b/g;
 
 describe("leadline sync", () => {
-  test("two machines writing different Companies end with the same history", async () => {
+  // Two clones, a bare remote and four syncs run real git; under a full `pnpm check` it nears 5s.
+  test("two machines writing different Companies end with the same history", {
+    timeout: 20_000,
+  }, async () => {
     const env = await testEnv();
     const remote = await bareRemote(env);
     const first = await exampleDataRepo();
