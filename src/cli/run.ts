@@ -1,6 +1,7 @@
 // The dispatcher (ADR-0007): finds the command, parses its flags strictly,
 // validates them, runs the handler and renders the result. Exit 0 on success,
-// 1 on an error, 2 on an unknown command or flag or a line that doesn't parse.
+// 1 on an error, 2 on an unknown command or flag, a misplaced or repeated flag,
+// or a line that doesn't parse.
 // Nothing prompts, and stderr carries only debug output.
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -26,7 +27,10 @@ export interface RunResult {
   readonly exitCode: 0 | 1 | 2;
 }
 
-/** Flags every command accepts, listed after its own in `--help`. */
+/**
+ * Flags every command accepts, before or after the command (ADR-0007), listed
+ * after its own in `--help`. Only these may come before the command.
+ */
 const COMMON_FLAGS: Readonly<Record<string, Flag>> = {
   "data-dir": {
     type: "string",
@@ -62,11 +66,12 @@ export async function run(
     exitCode,
   });
 
-  const [first, ...rest] = argv;
-  const named = first !== undefined && !first.startsWith("-");
-  const command = named
-    ? commands.find((candidate) => candidate.name === first)
-    : home;
+  const { at, misplaced } = splitLine(argv);
+  const first = argv[at];
+  const command =
+    first === undefined
+      ? home
+      : commands.find((candidate) => candidate.name === first);
   if (command === undefined) {
     return fail(
       2,
@@ -74,8 +79,19 @@ export async function run(
       [...commands.map(({ hint }) => hint)],
     );
   }
+  if (misplaced !== undefined && Object.hasOwn(command.flags, misplaced)) {
+    const name = fullName(command);
+    return fail(
+      2,
+      `--${misplaced} belongs after \`${name}\`, as in \`leadline ${name} --${misplaced}\`; only ${list(Object.keys(COMMON_FLAGS).map((flag) => `--${flag}`))} go before the command.`,
+      [helpHint(command)],
+    );
+  }
 
-  const parsed = parseLine(command, named ? rest : argv);
+  const parsed = parseLine(command, [
+    ...argv.slice(0, at),
+    ...argv.slice(at + 1),
+  ]);
   if ("error" in parsed) return fail(2, parsed.error, [helpHint(command)]);
   const { values, positionals } = parsed;
   if (values.help)
@@ -123,6 +139,30 @@ export async function run(
   }
 }
 
+/**
+ * Finds the command word, `at`; past the end means the home view. The global
+ * flags, and the value of each that takes one, may come before it. Any other
+ * flag there is `misplaced`, and since whether it takes a value is unknown,
+ * the command is then the first later word that names one.
+ */
+function splitLine(argv: readonly string[]): {
+  at: number;
+  misplaced: string | undefined;
+} {
+  let at = 0;
+  while (argv[at]?.startsWith("-")) {
+    const [name = "", value] = (argv[at] ?? "").replace(/^-+/, "").split("=");
+    if (!Object.hasOwn(COMMON_FLAGS, name)) {
+      const named = argv.findIndex(
+        (word, i) => i > at && commands.some(({ name }) => name === word),
+      );
+      return { at: named === -1 ? argv.length : named, misplaced: name };
+    }
+    at += COMMON_FLAGS[name]?.type === "string" && value === undefined ? 2 : 1;
+  }
+  return { at, misplaced: undefined };
+}
+
 type ParsedLine =
   | { values: Record<string, unknown>; positionals: string[] }
   | { error: string };
@@ -138,12 +178,19 @@ function parseLine(command: Command, args: readonly string[]): ParsedLine {
   );
   const accepted = (command.positionals ?? []).length;
   try {
-    const { values, positionals } = parseArgs({
+    const { values, positionals, tokens } = parseArgs({
       args: [...args],
       options,
       strict: true,
       allowPositionals: true,
+      tokens: true,
     });
+    const repeated = givenTwice(tokens, flags);
+    if (repeated !== undefined) {
+      return {
+        error: `${commandLine(command)} got --${repeated} twice; give it once.`,
+      };
+    }
     if (positionals.length > accepted) {
       return {
         error:
@@ -177,6 +224,24 @@ function parseLine(command: Command, args: readonly string[]): ParsedLine {
     }
     throw error;
   }
+}
+
+/**
+ * The first flag that isn't `multiple` yet appears more than once, wherever on
+ * the line. Refusing it, rather than letting the last one win as `parseArgs`
+ * would, is the whole rule: drop the call to make it last-wins.
+ */
+function givenTwice(
+  tokens: readonly { kind: string; name?: string }[],
+  flags: Readonly<Record<string, Flag>>,
+): string | undefined {
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    if (token.kind !== "option" || token.name === undefined) continue;
+    if (seen.has(token.name) && !flags[token.name]?.multiple) return token.name;
+    seen.add(token.name);
+  }
+  return undefined;
 }
 
 function helpDocument(command: Command): Record<string, unknown> {
