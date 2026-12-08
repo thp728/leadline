@@ -10,9 +10,11 @@ import {
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
+import { fakeWeb } from "../../../examples/fake-web.ts";
 import type { Company } from "../../core/company.ts";
+import { YC_HIRING_URL } from "../../sources/yc.ts";
 import { run } from "../run.ts";
-import { fakeFetch, YC_DIRECTORY } from "./yc-directory.ts";
+import { YC_DIRECTORY, ycWeb } from "./yc-directory.ts";
 
 const TODAY = EXAMPLE_TODAY;
 const NOW = "2026-12-07T09:00:00.000Z";
@@ -30,17 +32,17 @@ async function companyFile(dir: string, slug: string): Promise<Company> {
 describe("leadline import yc", () => {
   test("imports the hiring Companies that pass the Profile's filters, in one commit", async () => {
     const dir = await exampleDataRepo();
-    const fetch = fakeFetch();
+    const web = ycWeb();
 
     const result = await run(
       ["import", "yc", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch },
+      { fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
-    expect(fetch.urls).toEqual([
+    expect(web.requested).toEqual([
       "https://yc-oss.github.io/api/companies/hiring.json",
     ]);
     expect(result.stdout).toMatchInlineSnapshot(`
@@ -65,7 +67,7 @@ describe("leadline import yc", () => {
   test("every fact written carries source yc, the Company's YC page and the fetch time", async () => {
     const dir = await exampleDataRepo();
     await run(["import", "yc", "--data-dir", dir], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
       now: NOW,
     });
 
@@ -108,7 +110,7 @@ describe("leadline import yc", () => {
     );
 
     await run(["import", "yc", "--data-dir", dir], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     // Already from yc with these facts: untouched.
@@ -126,12 +128,12 @@ describe("leadline import yc", () => {
     const dir = await exampleDataRepo();
     const env = await testEnv();
     await run(["import", "yc", "--data-dir", dir], env, TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
     const head = git(dir, "rev-parse", "HEAD");
 
     const again = await run(["import", "yc", "--data-dir", dir], env, TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     expect(again.exitCode).toBe(0);
@@ -152,17 +154,17 @@ describe("leadline import yc", () => {
 
   test("--all skips every filter and reads the full directory, newest batch first up to --limit", async () => {
     const dir = await exampleDataRepo();
-    const fetch = fakeFetch();
+    const web = ycWeb();
 
     const result = await run(
       ["import", "yc", "--all", "--limit", "3", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch },
+      { fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
-    expect(fetch.urls).toEqual([
+    expect(web.requested).toEqual([
       "https://yc-oss.github.io/api/companies/all.json",
     ]);
     expect(result.stdout).toMatchInlineSnapshot(`
@@ -190,7 +192,7 @@ describe("leadline import yc", () => {
       ["import", "yc", "--data-dir", dir, "--json"],
       await testEnv(),
       TODAY,
-      { fetch: fakeFetch([pageless]) },
+      { fetch: ycWeb([pageless]).fetch },
     );
 
     expect(result.exitCode).toBe(0);
@@ -209,7 +211,14 @@ describe("leadline import yc", () => {
       ["import", "yc", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: fakeFetch({ message: "unavailable" }, 503) },
+      {
+        fetch: fakeWeb({
+          [YC_HIRING_URL]: Response.json(
+            { message: "unavailable" },
+            { status: 503 },
+          ),
+        }).fetch,
+      },
     );
 
     expect(result.exitCode).toBe(1);
@@ -223,7 +232,7 @@ describe("leadline import yc", () => {
 
   test("a source other than yc exits 1, naming the one there is", async () => {
     const result = await run(["import", "crunchbase"], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     expect(result.exitCode).toBe(1);

@@ -1,8 +1,10 @@
 // A made-up web for tests: a `fetch` that answers from a table of URLs, so a
-// probe can be run end to end without touching the network.
+// probe or an import can be run end to end without touching the network.
 //
 //   const web = fakeWeb({ "https://northwind.example/careers": page("...") });
 //   await run(["probe", "northwind-ai", ...], env, today, { fetch: web.fetch });
+
+import type { Fetch } from "../src/sources/fetch.ts";
 
 /** What a URL answers: a Response, or an Error to reject with, as a dropped connection does. */
 export type Answer = Response | Error;
@@ -22,7 +24,7 @@ export function json(body: unknown): Response {
  * `requested` lists every URL fetched, in order.
  */
 export function fakeWeb(answers: Readonly<Record<string, Answer>>): {
-  fetch: typeof globalThis.fetch;
+  fetch: Fetch;
   requested: string[];
 } {
   const requested: string[] = [];
