@@ -67,9 +67,11 @@ on request is the user's text to edit and send themselves.
 - Output is TOON; add `--json` when you parse it. A list reports its total, such as "12 of 40".
 - Every output ends with `help[]`: concrete next commands. Follow them.
 - An error prints on stdout as `error:` with `help[]`. Exit 1 is a refused
-  command; exit 2 is an unknown command or flag, so add `--help` to the
-  command to see what it takes.
+  command; exit 2 is a line the CLI can't parse, such as an unknown command
+  or flag or a flag given twice, so add `--help` to the command to see what
+  it takes.
 - Writes are idempotent: "nothing changed" means it already applied.
 - An Opportunity is addressed by its Company's slug, such as `leadline show <slug>`.
-- Every command takes `--data-dir <path>`; without it, Leadline finds the
-  Data repo as [setup.md](setup.md) describes.
+- Every command takes `--data-dir <path>`, `--json` and `--help`, before or
+  after the command; a command's own flags go after it. Without
+  `--data-dir`, Leadline finds the Data repo as [setup.md](setup.md) describes.
