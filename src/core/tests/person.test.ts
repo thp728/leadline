@@ -118,4 +118,21 @@ describe("addPerson", () => {
       addPerson(company, { name: "!!!", source: null }, NOW),
     ).toThrow(LeadlineError);
   });
+
+  test("an accented name gets an id from its plain letters", () => {
+    const { person } = addPerson(
+      company,
+      { name: "Zoë Marchetti-Ōta", source: null },
+      NOW,
+    );
+    expect(person.id).toBe("zoe-marchetti-ota");
+  });
+
+  test("a name with no Latin letters is refused, saying so", () => {
+    expect(() =>
+      addPerson(company, { name: "東京", source: null }, NOW),
+    ).toThrowErrorMatchingInlineSnapshot(
+      `[LeadlineError: The name "東京" has no letters a-z or digits 0-9 to make a Person's id from, even with accents removed.]`,
+    );
+  });
 });

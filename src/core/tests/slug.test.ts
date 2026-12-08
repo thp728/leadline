@@ -20,6 +20,13 @@ describe("slugify", () => {
     ],
     ["caps the slug at 64 characters", "a".repeat(70), "a".repeat(64)],
     ["returns an empty slug for no name", "", ""],
+    [
+      "folds accented letters to their plain ones",
+      "Zoë Marchetti-Ōta",
+      "zoe-marchetti-ota",
+    ],
+    ["folds an accent on a capital", "Ångström Élan", "angstrom-elan"],
+    ["returns an empty slug for a name with no Latin letters", "東京", ""],
   ])("%s", (_name, input, expected) => {
     expect(slugify(input)).toBe(expected);
   });

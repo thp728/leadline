@@ -112,8 +112,10 @@ export function addCompany(
   const slug = slugify(name);
   if (!slug) {
     throw new LeadlineError(
-      `The name "${input.name}" has no letters or digits to make a slug from.`,
-      ["Run `leadline add <name> --website <url>` with the Company's name"],
+      `The name "${input.name}" has no letters a-z or digits 0-9 to make a slug from, even with accents removed.`,
+      [
+        "Run `leadline add <name> --website <url>` with the Company's name in Latin letters",
+      ],
     );
   }
   return {

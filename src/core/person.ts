@@ -71,8 +71,10 @@ export function addPerson<C extends Staffed>(
   const slug = slugify(name);
   if (!slug) {
     throw new LeadlineError(
-      `The name "${input.name}" has no letters or digits to make a Person's id from.`,
-      [`Run \`leadline person add ${company.slug} --name <name>\``],
+      `The name "${input.name}" has no letters a-z or digits 0-9 to make a Person's id from, even with accents removed.`,
+      [
+        `Run \`leadline person add ${company.slug} --name <name>\` with the name in Latin letters`,
+      ],
     );
   }
   const person: Person = {

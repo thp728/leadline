@@ -4,9 +4,15 @@
 
 const MAX_SLUG_LENGTH = 64;
 
-/** A name as a kebab-case slug: `Northwind AI` is `northwind-ai`. Empty when nothing survives. */
+/**
+ * A name as a kebab-case slug: `Northwind AI` is `northwind-ai`, and accents
+ * fold to their plain letters, so `Zoë` is `zoe`. Any other character outside
+ * a-z and 0-9 is a separator. Empty when nothing survives.
+ */
 export function slugify(name: string): string {
   return name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, "-")
