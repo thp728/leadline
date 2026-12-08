@@ -1,13 +1,18 @@
 // The home view, a bare `leadline` (ADR-0004): the executable's path, what
-// Leadline is, what's due today, and help[] for choosing. With no Data repo it
-// still prints the header and says how to make one.
+// Leadline is, what's due today, and help[] for choosing. With no Data repo at
+// the default location it still prints the header and says how to make one; an
+// explicit setting that's missing or wrong is an error, as for every command.
 import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { LeadlineError } from "../../core/errors.ts";
 import { homeView } from "../../core/home.ts";
 import { readCompanies } from "../../data/companies.ts";
-import { type DataRepo, openDataRepo } from "../../data/data-repo.ts";
+import {
+  type DataRepo,
+  locateDataRepo,
+  openDataRepo,
+} from "../../data/data-repo.ts";
 import { defineCommand } from "./command.ts";
 import { commands } from "./commands.ts";
 import { displayPath } from "./output.ts";
@@ -40,12 +45,15 @@ export const home = defineCommand({
     };
     const commandsHint = `Run \`leadline <command> --help\` to see a command's flags; the commands are ${commands.map(({ name }) => name).join(", ")}`;
 
+    // A bad machine config throws here, like it does for every other command.
+    const { via } = await locateDataRepo(dataDir, env);
     let repo: DataRepo;
     try {
       repo = await openDataRepo(dataDir, env);
     } catch (error) {
-      // A first run has no Data repo yet: that's the home view's news, not an error.
-      if (!(error instanceof LeadlineError)) throw error;
+      // A first run has no Data repo at the default location yet: that's the
+      // home view's news, not an error. An explicit setting that's wrong is one.
+      if (!(error instanceof LeadlineError) || via !== "default") throw error;
       return {
         ...header,
         dataRepo: error.message,

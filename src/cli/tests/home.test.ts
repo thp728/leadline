@@ -1,6 +1,6 @@
 // The home view, a bare `leadline` (ADR-0004): the header, what's due today,
 // and help[] for choosing.
-import { mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -56,24 +56,101 @@ describe("bare leadline on a Data repo", () => {
   });
 });
 
-describe("bare leadline with no Data repo", () => {
+describe("bare leadline on a first run, with no Data repo at the default location", () => {
   test("still prints the header, says why, and points to leadline init", async () => {
-    const missing = join(await mkdtemp(join(tmpdir(), "leadline-")), "none");
+    const env = await testEnv();
+    const result = await run([], env, EXAMPLE_TODAY);
+
+    expect(result.exitCode).toBe(0);
+    expect(
+      withoutBin(result.stdout).replaceAll(env.HOME ?? "", "<home>"),
+    ).toMatchInlineSnapshot(`
+      "bin: <bin>
+      description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
+      dataRepo: "No Data repo at <home>/.leadline, the default location."
+      help[3]: Run \`leadline init\` to create a Data repo there,Pass \`--data-dir <path>\` to use a Data repo elsewhere,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
+      "
+    `);
+  });
+});
+
+describe("bare leadline with an explicit setting that isn't a Data repo exits 1 with the error document", () => {
+  async function missingFolder(): Promise<string> {
+    return join(await mkdtemp(join(tmpdir(), "leadline-")), "none");
+  }
+
+  async function withMachineConfig(toml: string): Promise<NodeJS.ProcessEnv> {
+    const configHome = await mkdtemp(join(tmpdir(), "leadline-config-"));
+    await mkdir(join(configHome, "leadline"));
+    await writeFile(join(configHome, "leadline", "config.toml"), toml);
+    return testEnv({ XDG_CONFIG_HOME: configHome });
+  }
+
+  test("--data-dir at a missing folder", async () => {
+    const missing = await missingFolder();
     const result = await run(
       ["--data-dir", missing],
       await testEnv(),
       EXAMPLE_TODAY,
     );
 
-    expect(result.exitCode).toBe(0);
+    expect(result.exitCode).toBe(1);
     expect(
-      withoutBin(result.stdout).replaceAll(missing, "<missing>"),
+      result.stdout.replaceAll(missing, "<missing>"),
     ).toMatchInlineSnapshot(`
-        "bin: <bin>
-        description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
-        dataRepo: "--data-dir points to <missing>, which doesn't exist."
-        help[3]: Run \`leadline init --data-dir <missing>\` to create a Data repo there,Pass \`--data-dir <path>\` to use a Data repo elsewhere,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
-        "
-      `);
+      "error: "--data-dir points to <missing>, which doesn't exist."
+      help[2]: Run \`leadline init --data-dir <missing>\` to create a Data repo there,Pass \`--data-dir <path>\` to use a Data repo elsewhere
+      "
+    `);
+  });
+
+  test("--data-dir at a folder that isn't a Data repo", async () => {
+    const other = await mkdtemp(join(tmpdir(), "leadline-other-"));
+    await writeFile(join(other, "notes.txt"), "not a Data repo");
+    const result = await run(
+      ["--data-dir", other, "--json"],
+      await testEnv(),
+      EXAMPLE_TODAY,
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout).error).toBe(
+      `--data-dir points to ${other}, which isn't a Data repo: it needs profile.toml and a .git folder.`,
+    );
+  });
+
+  test("LEADLINE_DATA_DIR at a missing folder", async () => {
+    const missing = await missingFolder();
+    const result = await run(
+      ["--json"],
+      await testEnv({ LEADLINE_DATA_DIR: missing }),
+      EXAMPLE_TODAY,
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout).error).toBe(
+      `LEADLINE_DATA_DIR points to ${missing}, which doesn't exist.`,
+    );
+  });
+
+  test("data_dir in the machine config at a missing folder", async () => {
+    const missing = await missingFolder();
+    const env = await withMachineConfig(`data_dir = "${missing}"\n`);
+    const result = await run(["--json"], env, EXAMPLE_TODAY);
+
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout).error).toBe(
+      `data_dir in ${join(env.XDG_CONFIG_HOME ?? "", "leadline", "config.toml")} points to ${missing}, which doesn't exist.`,
+    );
+  });
+
+  test("a machine config that isn't valid TOML", async () => {
+    const env = await withMachineConfig("data_dir = \n");
+    const result = await run(["--json"], env, EXAMPLE_TODAY);
+
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout).error).toContain(
+      `${join(env.XDG_CONFIG_HOME ?? "", "leadline", "config.toml")} isn't valid TOML`,
+    );
   });
 });
