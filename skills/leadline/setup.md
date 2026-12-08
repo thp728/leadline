@@ -22,7 +22,7 @@ on their yes. Done when `leadline --version` prints a version.
 Every command looks for the Data repo in this order, and the first one set
 wins:
 
-1. `--data-dir <path>` on the command.
+1. `--data-dir <path>` on the command line, before or after the command.
 2. The `LEADLINE_DATA_DIR` environment variable.
 3. `data_dir = "<path>"` in `$XDG_CONFIG_HOME/leadline/config.toml`, or
    `~/.config/leadline/config.toml`.
