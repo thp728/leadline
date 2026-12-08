@@ -51,6 +51,18 @@ it is missing.
 
 A published package on npm follows once the M1 command set works end to end.
 
+## Install the agent skill
+
+The `leadline` skill teaches an agent setup, choosing, remembering and the
+approval rules. Install it into your agent from this repo:
+
+```sh
+pnpm dlx skills add thp728/leadline
+```
+
+It lives in `skills/leadline/`, and `src/cli/tests/skill.test.ts` keeps every
+command and flag it names in step with the CLI.
+
 ## Develop
 
 ```sh
