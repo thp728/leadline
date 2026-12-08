@@ -3,6 +3,7 @@
 // the shapes the skill and tests pin live in one place (ADR-0004).
 import { type Company, CompanySchema } from "../../core/company.ts";
 import { LeadlineError } from "../../core/errors.ts";
+import { type Move, timeline } from "../../core/move.ts";
 import { openOpportunityOf } from "../../core/opportunity.ts";
 import { matchesProfileRole, type Roles } from "../../core/roles.ts";
 import type { Status } from "../../core/transitions.ts";
@@ -154,6 +155,8 @@ function pursuitDetail(
         action: shorten(latest.nextAction.action),
       }
     : "none";
+  opportunity.moves = timeline(latest).map((move) => moveRow(move, shorten));
+  opportunity.links = latest.links;
   const earlier = company.opportunities.slice(0, -1).map((each) => ({
     id: each.id,
     status: each.status,
@@ -164,6 +167,31 @@ function pursuitDetail(
   return earlier.length > 0
     ? { people, opportunity, earlierOpportunities: earlier }
     : { people, opportunity };
+}
+
+/**
+ * One Move as a timeline row, with the same columns for every kind so the
+ * timeline prints as one table: `detail` carries an application's role and
+ * URL or an interview's round and type, and `-` stands for a value it lacks.
+ */
+export function moveRow(
+  move: Move,
+  shorten: (text: string) => string = (text) => text,
+): Record<string, unknown> {
+  const detail =
+    move.kind === "applied"
+      ? [move.role, move.url].filter(Boolean).join(", ")
+      : move.kind === "interview"
+        ? [`round ${move.round}`, move.interviewType].filter(Boolean).join(", ")
+        : "-";
+  return {
+    date: move.date,
+    kind: move.kind,
+    person: move.person ?? "-",
+    channel: move.channel ?? "-",
+    detail,
+    text: move.text === undefined ? "-" : shorten(move.text),
+  };
 }
 
 /**

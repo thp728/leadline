@@ -5,6 +5,8 @@
 import { z } from "zod";
 import { CalendarDateSchema } from "./dates.ts";
 import { LeadlineError } from "./errors.ts";
+import { MoveSchema } from "./lib/move-schema.ts";
+import { text } from "./lib/provenance.ts";
 import {
   allowedStatuses,
   isClosed,
@@ -18,6 +20,13 @@ const NextActionSchema = z.strictObject({
   date: CalendarDateSchema,
 });
 
+/** Points at something kept outside Leadline, such as prep notes or the resume sent. */
+const LinkSchema = z.strictObject({
+  label: text,
+  /** A URL or a file path. */
+  url: text,
+});
+
 export const OpportunitySchema = z
   .strictObject({
     /** Counts up per Company: 1, then 2 for a later search. */
@@ -29,9 +38,9 @@ export const OpportunitySchema = z
     parkedFrom: z.enum(STATUSES).nullable(),
     parkedUntil: CalendarDateSchema.nullable(),
     nextAction: NextActionSchema.nullable(),
-    // Empty until `link` and `log` land (#17), which replace these placeholders.
-    links: z.array(z.never()),
-    moves: z.array(z.never()),
+    links: z.array(LinkSchema),
+    /** In the order logged; `timeline` in move.ts sorts them newest first. */
+    moves: z.array(MoveSchema),
   })
   .superRefine((opportunity, context) => {
     const parked = opportunity.status === "parked";
@@ -66,6 +75,7 @@ export const OpportunitySchema = z
 
 export type Opportunity = z.infer<typeof OpportunitySchema>;
 export type NextAction = z.infer<typeof NextActionSchema>;
+export type Link = z.infer<typeof LinkSchema>;
 
 /** What these functions need of a Company, so they take and return a whole one. */
 export interface Pursued {
@@ -98,6 +108,54 @@ export function updateOpenOpportunity<C extends Pursued>(
     opportunities: company.opportunities.map((opportunity) =>
       opportunity === open ? change(opportunity) : opportunity,
     ),
+  };
+}
+
+/**
+ * Sets the open Opportunity's one Next action, replacing any before it, or
+ * clears it with `null`. Setting the same action and date, or clearing none, is
+ * a no-op.
+ */
+export function setNextAction<C extends Pursued>(
+  company: C,
+  nextAction: NextAction | null,
+): { outcome: "set" | "cleared" | "unchanged"; company: C } {
+  const open = requireOpenOpportunity(company);
+  const current = open.nextAction;
+  if (
+    current?.action === nextAction?.action &&
+    current?.date === nextAction?.date
+  ) {
+    return { outcome: "unchanged", company };
+  }
+  return {
+    outcome: nextAction ? "set" : "cleared",
+    company: updateOpenOpportunity(company, (opportunity) => ({
+      ...opportunity,
+      nextAction,
+    })),
+  };
+}
+
+/** Adds a Link to the open Opportunity; the same label and URL again is a no-op. */
+export function addLink<C extends Pursued>(
+  company: C,
+  link: Link,
+): { outcome: "added" | "unchanged"; company: C } {
+  const open = requireOpenOpportunity(company);
+  if (
+    open.links.some(
+      ({ label, url }) => label === link.label && url === link.url,
+    )
+  ) {
+    return { outcome: "unchanged", company };
+  }
+  return {
+    outcome: "added",
+    company: updateOpenOpportunity(company, (opportunity) => ({
+      ...opportunity,
+      links: [...opportunity.links, { label: link.label, url: link.url }],
+    })),
   };
 }
 

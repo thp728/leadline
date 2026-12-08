@@ -463,6 +463,8 @@ describe("leadline show", () => {
         nextAction:
           date: 2026-12-09
           action: send the founder a short note on the pilot
+        moves: []
+        links: []
       earlierOpportunities[1]{id,status,openedOn,closedOn,closeReason}:
         1,lost,2026-09-14,2026-10-20,no reply
       help[2]: Run \`leadline judge harbor-loom --verdict strong|maybe|no --reason <criterion>=<text>\` to judge it,Run \`leadline list\` to see every Company
