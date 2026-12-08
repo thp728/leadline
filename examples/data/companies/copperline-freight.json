@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "slug": "copperline-freight",
+  "name": "Copperline Freight",
+  "website": "https://copperline.example",
+  "domain": "copperline.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-04T15:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "maybe",
+    "judgedOn": "2026-11-05",
+    "reasons": {
+      "ownership": "The product engineer would share the shipper portal with an agency",
+      "stage": "Profitable and growing slowly",
+      "team": "unknown"
+    }
+  },
+  "people": [],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "parked",
+      "openedOn": "2026-11-05",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": "reached",
+      "parkedUntil": "2027-01-15",
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-11-06",
+          "kind": "applied",
+          "role": "Product engineer"
+        },
+        {
+          "date": "2026-11-20",
+          "kind": "note",
+          "text": "The posting closed; the auto-reply says hiring resumes in mid-January."
+        }
+      ]
+    }
+  ]
+}

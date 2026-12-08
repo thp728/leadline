@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "slug": "tallow-systems",
+  "name": "Tallow Systems",
+  "website": "https://tallow.example",
+  "domain": "tallow.example",
+  "sources": [
+    {
+      "source": "yc",
+      "url": "https://yc.example/companies/tallow-systems",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  ],
+  "facts": {
+    "batch": {
+      "value": "F26",
+      "source": "yc",
+      "url": "https://yc.example/companies/tallow-systems",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "teamSize": {
+      "value": 4,
+      "source": "yc",
+      "url": "https://yc.example/companies/tallow-systems",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "location": {
+      "value": "Remote",
+      "source": "yc",
+      "url": "https://yc.example/companies/tallow-systems",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "oneLiner": {
+      "value": "Tallow Systems turns a restaurant's supplier invoices into a weekly food-cost report.",
+      "source": "yc",
+      "url": "https://yc.example/companies/tallow-systems",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [],
+  "verdict": null,
+  "people": [],
+  "opportunities": []
+}

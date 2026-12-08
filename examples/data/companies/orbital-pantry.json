@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "slug": "orbital-pantry",
+  "name": "Orbital Pantry",
+  "website": "https://orbitalpantry.example",
+  "domain": "orbitalpantry.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-09T16:00:00.000Z"
+    }
+  ],
+  "facts": {
+    "stage": {
+      "value": "Series A",
+      "source": "website",
+      "url": "https://orbitalpantry.example/about",
+      "fetchedAt": "2026-11-09T16:00:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "strong",
+    "judgedOn": "2026-11-10",
+    "reasons": {
+      "ownership": "The founding engineer owns restock forecasting end to end",
+      "stage": "Series A closed in September",
+      "team": "The founders ran grocery logistics for a decade"
+    }
+  },
+  "people": [
+    {
+      "id": "lena-brandt",
+      "name": "Lena Brandt",
+      "role": "Recruiter",
+      "handle": null,
+      "email": "lena@orbitalpantry.example",
+      "verified": true,
+      "sources": [
+        {
+          "source": "reply",
+          "url": null,
+          "fetchedAt": "2026-11-18T10:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "interviewing",
+      "openedOn": "2026-11-11",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "prepare for the onsite with the founders",
+        "date": "2026-12-10"
+      },
+      "links": [
+        {
+          "label": "prep notes",
+          "url": "notes/orbital-pantry-prep.md"
+        },
+        {
+          "label": "resume sent",
+          "url": "resumes/2026-11-founding.pdf"
+        }
+      ],
+      "moves": [
+        {
+          "date": "2026-11-12",
+          "kind": "applied",
+          "role": "Founding engineer",
+          "url": "https://jobs.ashbyhq.com/orbitalpantry/founding-engineer"
+        },
+        {
+          "date": "2026-11-18",
+          "kind": "reply",
+          "person": "lena-brandt",
+          "channel": "email",
+          "text": "Thanks for applying. Could you do a 30-minute screen on Friday?"
+        },
+        {
+          "date": "2026-11-21",
+          "kind": "interview",
+          "person": "lena-brandt",
+          "channel": "phone",
+          "round": 1,
+          "interviewType": "recruiter screen"
+        },
+        {
+          "date": "2026-12-03",
+          "kind": "interview",
+          "text": "Designed a restock forecast; they pushed on stale-inventory edge cases.",
+          "round": 2,
+          "interviewType": "system design"
+        }
+      ]
+    }
+  ]
+}

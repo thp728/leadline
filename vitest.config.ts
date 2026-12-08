@@ -2,6 +2,10 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["src/**/tests/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: [
+      "src/**/tests/**/*.test.ts",
+      "scripts/**/*.test.ts",
+      "examples/**/*.test.ts",
+    ],
   },
 });

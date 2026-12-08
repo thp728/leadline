@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "slug": "saltmarsh-bio",
+  "name": "Saltmarsh Bio",
+  "website": "https://saltmarsh.example",
+  "domain": "saltmarsh.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-09-19T13:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "strong",
+    "judgedOn": "2026-09-20",
+    "reasons": {
+      "ownership": "The founding engineer owns the lab-automation software",
+      "stage": "Seed, with a pharma pilot signed",
+      "team": "Scientists and engineers sit on one team"
+    }
+  },
+  "people": [
+    {
+      "id": "hana-fujii",
+      "name": "Hana Fujii",
+      "role": "Recruiter",
+      "handle": null,
+      "email": "hana@saltmarsh.example",
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://saltmarsh.example/team",
+          "fetchedAt": "2026-09-19T13:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "lost",
+      "openedOn": "2026-09-21",
+      "closedOn": "2026-10-30",
+      "closeReason": "they chose a candidate with lab-automation experience",
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-09-22",
+          "kind": "applied",
+          "role": "Founding engineer",
+          "url": "https://jobs.ashbyhq.com/saltmarsh/founding-engineer"
+        },
+        {
+          "date": "2026-10-06",
+          "kind": "interview",
+          "person": "hana-fujii",
+          "round": 1,
+          "interviewType": "recruiter screen"
+        },
+        {
+          "date": "2026-10-20",
+          "kind": "interview",
+          "round": 2,
+          "interviewType": "take-home review"
+        },
+        {
+          "date": "2026-10-30",
+          "kind": "rejected",
+          "person": "hana-fujii",
+          "channel": "email",
+          "text": "We've decided to move forward with a candidate who has run lab robots before."
+        }
+      ]
+    }
+  ]
+}

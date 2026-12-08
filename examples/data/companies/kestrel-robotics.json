@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "slug": "kestrel-robotics",
+  "name": "Kestrel Robotics",
+  "website": "https://kestrel-robotics.example",
+  "domain": "kestrel-robotics.example",
+  "sources": [
+    {
+      "source": "yc",
+      "url": "https://yc.example/companies/kestrel-robotics",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  ],
+  "facts": {
+    "batch": {
+      "value": "S25",
+      "source": "yc",
+      "url": "https://yc.example/companies/kestrel-robotics",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "teamSize": {
+      "value": 32,
+      "source": "yc",
+      "url": "https://yc.example/companies/kestrel-robotics",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "location": {
+      "value": "Kestrel Bay",
+      "source": "yc",
+      "url": "https://yc.example/companies/kestrel-robotics",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "oneLiner": {
+      "value": "Warehouse robots that restock shelves overnight.",
+      "source": "yc",
+      "url": "https://yc.example/companies/kestrel-robotics",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  },
+  "roles": {
+    "ats": "greenhouse",
+    "boardId": "kestrelrobotics",
+    "foundOn": "https://kestrel-robotics.example/careers",
+    "items": [
+      {
+        "title": "Founding Engineer, Fleet Software",
+        "location": "Kestrel Bay",
+        "url": "https://boards.greenhouse.io/kestrelrobotics/jobs/2201"
+      },
+      {
+        "title": "Product Engineer, Operator Tools",
+        "location": "Remote",
+        "url": "https://boards.greenhouse.io/kestrelrobotics/jobs/2202"
+      },
+      {
+        "title": "Field Technician",
+        "location": "Kestrel Bay",
+        "url": "https://boards.greenhouse.io/kestrelrobotics/jobs/2203"
+      }
+    ],
+    "source": "greenhouse",
+    "url": "https://boards-api.greenhouse.io/v1/boards/kestrelrobotics/jobs",
+    "fetchedAt": "2026-11-29T09:00:00.000Z"
+  },
+  "probes": [
+    {
+      "at": "2026-11-29T09:00:00.000Z",
+      "outcome": "found",
+      "detail": "Read 3 roles from the greenhouse board `kestrelrobotics` linked on https://kestrel-robotics.example/careers."
+    }
+  ],
+  "verdict": {
+    "value": "strong",
+    "judgedOn": "2026-11-30",
+    "reasons": {
+      "ownership": "The operator tools role owns the app every warehouse shift runs on",
+      "stage": "Series A with paying customers in three warehouses",
+      "team": "unknown"
+    }
+  },
+  "people": [],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "reached",
+      "openedOn": "2026-11-30",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "check the application portal for a reply",
+        "date": "2026-12-04"
+      },
+      "links": [
+        {
+          "label": "resume sent",
+          "url": "resumes/2026-12-product.pdf"
+        }
+      ],
+      "moves": [
+        {
+          "date": "2026-12-01",
+          "kind": "applied",
+          "text": "Applied through the board with the resume and a short note on shift-handover tools.",
+          "role": "Product Engineer, Operator Tools",
+          "url": "https://boards.greenhouse.io/kestrelrobotics/jobs/2202"
+        }
+      ]
+    }
+  ]
+}

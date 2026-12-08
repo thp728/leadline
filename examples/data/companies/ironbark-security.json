@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "slug": "ironbark-security",
+  "name": "Ironbark Security",
+  "website": "https://ironbark.example",
+  "domain": "ironbark.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-29T10:00:00.000Z"
+    }
+  ],
+  "facts": {
+    "teamSize": {
+      "value": 900,
+      "source": "website",
+      "url": "https://ironbark.example/about",
+      "fetchedAt": "2026-11-29T10:00:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [
+    {
+      "at": "2026-11-29T10:00:00.000Z",
+      "outcome": "failed",
+      "detail": "Could not read any of the website's pages: https://ironbark.example answered HTTP 503; https://ironbark.example/careers answered HTTP 503; https://ironbark.example/jobs answered HTTP 503."
+    }
+  ],
+  "verdict": {
+    "value": "no",
+    "judgedOn": "2026-11-29",
+    "reasons": {
+      "ownership": "unknown",
+      "stage": "Late stage, far past the Profile's size range",
+      "team": "unknown"
+    }
+  },
+  "people": [],
+  "opportunities": []
+}

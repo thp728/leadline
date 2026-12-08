@@ -3,12 +3,13 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
+  EXAMPLE_TODAY,
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
 import { run } from "../run.ts";
 
-const TODAY = "2026-12-07";
+const TODAY = EXAMPLE_TODAY;
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
