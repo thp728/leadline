@@ -11,9 +11,8 @@ what you are looking for, and one `companies/<slug>.json` file per Company. No
 hosting, accounts or login, and nothing in this repo names any one user's
 roles, places or contacts.
 
-> **Status:** v1 is being built (milestone M1: the CLI, the Data repo and the
-> agent skill). Today the package is scaffolded and `leadline --version` works;
-> the commands arrive ticket by ticket.
+> **Status:** v1's first milestone, M1 (the CLI, the Data repo and the agent
+> skill), is released as `0.1.0`. M2 adds a read-only UI and a public demo.
 
 ## How it works
 
@@ -29,9 +28,22 @@ roles, places or contacts.
 
 `GLOSSARY.md` defines every term.
 
+## Install
+
+Needs Node 24 or later and Git.
+
+```sh
+pnpm add --global leadline     # or: npm install --global leadline
+leadline --version
+```
+
+pnpm's global bin directory (`~/Library/pnpm/bin` on macOS) must be on your
+`PATH`; `pnpm setup` adds it to your shell profile, and pnpm names the
+directory if it is missing.
+
 ## Install from a clone
 
-Needs Node 24 or later, pnpm and Git. The repo's `mise.toml` pins Node 24 and
+For working on Leadline itself. Needs Node 24 or later, pnpm and Git. The repo's `mise.toml` pins Node 24 and
 pnpm 12; with [mise](https://mise.jdx.dev) installed, it selects them inside
 the repo.
 
@@ -44,12 +56,7 @@ pnpm add --global link:.   # puts `leadline` on your PATH
 leadline --version
 ```
 
-pnpm 12 replaced `pnpm link --global` with `pnpm add --global link:<dir>`. Its
-global bin directory (`~/Library/pnpm/bin` on macOS) must be on your `PATH`;
-`pnpm setup` adds it to your shell profile, and pnpm names the directory if
-it is missing.
-
-A published package on npm follows once the M1 command set works end to end.
+pnpm 12 replaced `pnpm link --global` with `pnpm add --global link:<dir>`.
 
 ## Install the agent skill
 
@@ -77,6 +84,82 @@ Node strips types; `dist/` exists for the installed bin. The source is a set of
 deep modules under `src/`, whose rules `src/README.md` sets out. Tests and
 development run on the made-up **Example data repo** under `examples/`, never on
 a real Data repo, and the pre-commit hook refuses a data file anywhere else.
+
+## Release
+
+Pushing a `v<version>` tag runs `.github/workflows/release.yml`. It refuses a
+tag that isn't `v` plus `package.json`'s version (`scripts/release-tag.ts`),
+runs `pnpm check` and the privacy check, publishes to npm with provenance, and
+creates the GitHub release with generated notes. npm trusted publishing
+authenticates the workflow, so no npm token is stored anywhere. `prepack`
+builds `dist/`, and `scripts/package-contents.test.ts` keeps the package to
+`dist/`, `README.md`, `LICENSE` and `package.json`.
+
+### Once: publish 0.1.0 by hand
+
+npm sets up trusted publishing only on a package that already exists, so the
+first version goes up by hand.
+
+1. From a fresh clone of `main` with `package.json` at `0.1.0`, on Node 24 and
+   pnpm 12 (`mise install` selects them), log in to the npm account that will
+   own the package and publish. `pnpm publish` runs its Git checks, so the
+   clone must be on `main`, clean and up to date; npm asks for your
+   two-factor code or a browser approval.
+
+   ```sh
+   git clone https://github.com/thp728/leadline.git
+   cd leadline
+   pnpm install --frozen-lockfile
+   pnpm check
+   pnpm login
+   pnpm publish
+   pnpm logout
+   ```
+
+   This one version has no provenance, since provenance comes only from CI.
+
+2. On npmjs.com, open the `leadline` package's **Settings**, and under
+   **Trusted Publisher** choose **GitHub Actions** and enter:
+
+   | Field | Value |
+   | --- | --- |
+   | Organization or user | `thp728` |
+   | Repository | `leadline` |
+   | Workflow filename | `release.yml` |
+   | Environment name | leave empty |
+
+   Then, under **Publishing access** on the same page, choose **Require
+   two-factor authentication and disallow tokens**. Trusted publishing keeps
+   working, and no token can publish.
+
+3. Tag the published commit and push the tag. The workflow finds `0.1.0`
+   already on npm, skips the publish, and creates the `v0.1.0` GitHub release.
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+### Every release after that
+
+1. Bump the version in a pull request and merge it. Use `patch`, `minor` or
+   `major`; while Leadline is `0.x`, a breaking change is a `minor`.
+
+   ```sh
+   pnpm version minor --no-git-tag-version   # edits package.json only
+   ```
+
+2. On the merged `main`, tag the release commit and push the tag:
+
+   ```sh
+   git switch main && git pull
+   git tag v0.2.0                            # v plus package.json's version
+   git push origin v0.2.0
+   ```
+
+The workflow publishes it. A tag that doesn't match `package.json` fails
+before anything is published; delete it (`git push origin :v0.2.0`), fix the
+version or the tag, and push again.
 
 ## Design
 
