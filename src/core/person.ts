@@ -5,11 +5,11 @@
 import { z } from "zod";
 import { LeadlineError } from "./errors.ts";
 import { type Provenance, ProvenanceSchema, text } from "./lib/provenance.ts";
-import { slugify, unusedSlug } from "./slug.ts";
+import { SlugSchema, slugify, unusedSlug } from "./slug.ts";
 
 export const PersonSchema = z.strictObject({
   /** Slugged from the name, with `-2` for a second Person of the same name. */
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  id: SlugSchema,
   name: text,
   role: text.nullable(),
   handle: text.nullable(),

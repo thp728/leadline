@@ -1,19 +1,14 @@
 // The Profile (ADR-0003): what the user is looking for. One schema is both its
 // type and its runtime check (ADR-0007), and it carries a schemaVersion (ADR-0008).
 import { z } from "zod";
+import { text } from "./lib/provenance.ts";
 import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
+import { SlugSchema } from "./slug.ts";
 
 export const PROFILE_SCHEMA_VERSION = 1;
 
-const text = z.string().trim().min(1);
-
 const CriterionSchema = z.strictObject({
-  id: z
-    .string()
-    .regex(
-      /^[a-z0-9]+(-[a-z0-9]+)*$/,
-      "use lowercase letters, digits and dashes",
-    ),
+  id: SlugSchema,
   question: text,
 });
 

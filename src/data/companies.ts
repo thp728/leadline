@@ -4,10 +4,9 @@ import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { type Company, parseCompany } from "../core/company.ts";
 import { LeadlineError } from "../core/errors.ts";
+import { SlugSchema } from "../core/slug.ts";
 import type { DataRepo } from "./data-repo.ts";
 import { commitFiles, unstageFiles } from "./lib/git.ts";
-
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Every Company in the Data repo, by slug. */
 export async function readCompanies(
@@ -33,7 +32,9 @@ export async function readCompany(
   slug: string,
 ): Promise<Company> {
   try {
-    if (SLUG.test(slug)) return await readCompanyFile(repo.dir, slug);
+    if (SlugSchema.safeParse(slug).success) {
+      return await readCompanyFile(repo.dir, slug);
+    }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }

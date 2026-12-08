@@ -2,8 +2,7 @@
 // fills. They live apart from `roles.ts` so `company.ts` can embed them without
 // an import cycle.
 import { z } from "zod";
-
-const text = z.string().trim().min(1);
+import { ProvenanceSchema, text } from "./provenance.ts";
 
 /** The job boards a probe can read, each through its public JSON API. */
 export const ATS = ["greenhouse", "ashby", "lever"] as const;
@@ -21,10 +20,9 @@ export const RolesSchema = z.strictObject({
   /** The Company's page that links the board. */
   foundOn: text,
   items: z.array(RoleSchema),
-  source: text,
-  /** The board API the items were read from. */
+  ...ProvenanceSchema.shape,
+  /** The board API the items were read from; never null, unlike other provenance. */
   url: text,
-  fetchedAt: z.iso.datetime(),
 });
 
 /** One probe of the Company's website: when, what it found, and in a sentence, how. */

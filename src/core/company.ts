@@ -10,7 +10,13 @@ import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
 import { VerdictSchema } from "./lib/verdict-schema.ts";
 import { OpportunitySchema } from "./opportunity.ts";
 import { PersonSchema } from "./person.ts";
-import { domainOf, normalizeWebsite, slugify, unusedSlug } from "./slug.ts";
+import {
+  domainOf,
+  normalizeWebsite,
+  SlugSchema,
+  slugify,
+  unusedSlug,
+} from "./slug.ts";
 
 export const COMPANY_SCHEMA_VERSION = 1;
 
@@ -21,7 +27,7 @@ const FactSchema = z.strictObject({
 
 export const CompanySchema = z.strictObject({
   schemaVersion: z.literal(COMPANY_SCHEMA_VERSION),
-  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  slug: SlugSchema,
   name: text,
   website: text,
   domain: text,

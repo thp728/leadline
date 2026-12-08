@@ -1,7 +1,13 @@
 // Slugs and domains, the keys every Company is filed and deduped by. The cases
 // are v0's (commit 3cea98e, test/core.test.mjs), ported.
 import { describe, expect, test } from "vitest";
-import { domainOf, normalizeWebsite, slugify, unusedSlug } from "../slug.ts";
+import {
+  domainOf,
+  normalizeWebsite,
+  SlugSchema,
+  slugify,
+  unusedSlug,
+} from "../slug.ts";
 
 describe("slugify", () => {
   test.each([
@@ -90,4 +96,19 @@ describe("unusedSlug", () => {
     expect(unusedSlug("acme", new Set(["acme"]))).toBe("acme-2");
     expect(unusedSlug("acme", new Set(["acme", "acme-2"]))).toBe("acme-3");
   });
+});
+
+describe("SlugSchema", () => {
+  test.each(["northwind-ai", "zephyr", "acme-2"])("accepts %s", (slug) => {
+    expect(SlugSchema.safeParse(slug).success).toBe(true);
+  });
+
+  test.each(["Northwind", "north--wind", "-acme", "acme-", "", "zoë"])(
+    "refuses %j, saying what a slug is made of",
+    (slug) => {
+      expect(SlugSchema.safeParse(slug).error?.issues[0]?.message).toBe(
+        "use lowercase letters, digits and dashes",
+      );
+    },
+  );
 });

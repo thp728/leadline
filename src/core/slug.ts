@@ -1,8 +1,20 @@
 // Slugs and domains (ADR-0003, spec #11). A Company's slug names its file and
 // never changes; its domain is what `add` dedupes on, whichever source calls it.
 // slugify, domainOf and normalizeWebsite are v0's, ported from commit 3cea98e.
+import { z } from "zod";
 
 const MAX_SLUG_LENGTH = 64;
+
+/**
+ * A slug as stored: lowercase letters and digits in dash-separated runs, such as
+ * `northwind-ai`. Company slugs, Person ids and Criterion ids all take this shape.
+ */
+export const SlugSchema = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(-[a-z0-9]+)*$/,
+    "use lowercase letters, digits and dashes",
+  );
 
 /**
  * A name as a kebab-case slug: `Northwind AI` is `northwind-ai`, and accents
