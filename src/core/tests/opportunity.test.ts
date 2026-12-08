@@ -3,11 +3,13 @@
 import { describe, expect, test } from "vitest";
 import { LeadlineError } from "../errors.ts";
 import {
+  addLink,
   type Opportunity,
   OpportunitySchema,
   openOpportunity,
   openOpportunityOf,
   requireOpenOpportunity,
+  setNextAction,
   setStatus,
   updateOpenOpportunity,
 } from "../opportunity.ts";
@@ -286,6 +288,129 @@ describe("OpportunitySchema", () => {
     ).toBe(false);
     expect(
       OpportunitySchema.safeParse({ ...base, closedOn: TODAY }).success,
+    ).toBe(false);
+  });
+});
+
+describe("setNextAction", () => {
+  const action = { action: "follow up with the founder", date: "2026-12-10" };
+
+  test("sets the one Next action, replacing any before it", () => {
+    const first = setNextAction(opened(), action);
+    expect(first.outcome).toBe("set");
+    expect(first.company.opportunities[0]?.nextAction).toEqual(action);
+
+    const second = setNextAction(first.company, {
+      action: "finish the take-home",
+      date: "2026-12-12",
+    });
+    expect(second.outcome).toBe("set");
+    expect(second.company.opportunities[0]?.nextAction).toEqual({
+      action: "finish the take-home",
+      date: "2026-12-12",
+    });
+  });
+
+  test("setting the same action and date again is a no-op", () => {
+    const { company: set } = setNextAction(opened(), action);
+
+    const again = setNextAction(set, { ...action });
+
+    expect(again.outcome).toBe("unchanged");
+    expect(again.company).toBe(set);
+  });
+
+  test("null clears it, and clearing none is a no-op", () => {
+    const { company: set } = setNextAction(opened(), action);
+
+    const cleared = setNextAction(set, null);
+    expect(cleared.outcome).toBe("cleared");
+    expect(cleared.company.opportunities[0]?.nextAction).toBeNull();
+
+    expect(setNextAction(cleared.company, null).outcome).toBe("unchanged");
+  });
+
+  test("refuses a Company with no open Opportunity", () => {
+    expect(refusal(() => setNextAction(company, action))).toBe(
+      "acme-robotics has no open Opportunity.",
+    );
+  });
+});
+
+describe("addLink", () => {
+  const link = { label: "prep notes", url: "~/notes/acme-prep.md" };
+
+  test("adds a Link with a URL or a file path", () => {
+    const first = addLink(opened(), link);
+    const second = addLink(first.company, {
+      label: "resume sent",
+      url: "https://files.example/resume-v3.pdf",
+    });
+
+    expect(first.outcome).toBe("added");
+    expect(second.company.opportunities[0]?.links).toEqual([
+      link,
+      { label: "resume sent", url: "https://files.example/resume-v3.pdf" },
+    ]);
+  });
+
+  test("the same label and URL again is a no-op", () => {
+    const { company: added } = addLink(opened(), link);
+
+    const again = addLink(added, { ...link });
+
+    expect(again.outcome).toBe("unchanged");
+    expect(again.company).toBe(added);
+  });
+
+  test("refuses a Company with no open Opportunity", () => {
+    expect(refusal(() => addLink(company, link))).toBe(
+      "acme-robotics has no open Opportunity.",
+    );
+  });
+});
+
+describe("OpportunitySchema's Moves and Links", () => {
+  const base = { ...opened().opportunities[0] };
+  const accepts = (moves: unknown[]) =>
+    OpportunitySchema.safeParse({ ...base, moves }).success;
+
+  test("accepts each kind with its own fields", () => {
+    expect(
+      accepts([
+        {
+          date: TODAY,
+          kind: "message",
+          person: "mara",
+          channel: "x",
+          text: "hi",
+        },
+        {
+          date: TODAY,
+          kind: "applied",
+          role: "CTO",
+          url: "https://acme.example/jobs/1",
+        },
+        { date: TODAY, kind: "interview", round: 1, interviewType: "screen" },
+        { date: TODAY, kind: "rejected" },
+      ]),
+    ).toBe(true);
+  });
+
+  test("refuses a Move missing its kind's field, carrying another kind's, or on an unknown channel", () => {
+    expect(accepts([{ date: TODAY, kind: "applied" }])).toBe(false);
+    expect(accepts([{ date: TODAY, kind: "interview" }])).toBe(false);
+    expect(accepts([{ date: TODAY, kind: "message", round: 1 }])).toBe(false);
+    expect(accepts([{ date: TODAY, kind: "note", channel: "fax" }])).toBe(
+      false,
+    );
+    expect(accepts([{ date: "7 Dec", kind: "note" }])).toBe(false);
+  });
+
+  test("refuses a Link without a label or URL", () => {
+    expect(
+      OpportunitySchema.safeParse({ ...base, links: [{ label: "notes" }] })
+        .success,
     ).toBe(false);
   });
 });
