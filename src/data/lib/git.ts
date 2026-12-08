@@ -19,6 +19,14 @@ export async function git(
     return stdout;
   } catch (error) {
     const stderr = (error as { stderr?: string }).stderr?.trim();
+    if (stderr && /identity unknown|Please tell me who you are/.test(stderr)) {
+      throw new LeadlineError(
+        `git ${args[0]} failed in ${dir}: Git has no identity to commit as, so set user.name and user.email.`,
+        [
+          'Run `git config --global user.name "Your Name"` and `git config --global user.email you@example.com`, then run the command again',
+        ],
+      );
+    }
     const reason = stderr?.split("\n")[0] || (error as Error).message;
     throw new LeadlineError(`git ${args[0]} failed in ${dir}: ${reason}`, [
       `Run \`git -C ${dir} status\` to see the Data repo's state`,
@@ -49,6 +57,19 @@ export async function commitFiles(
     ["commit", "--quiet", "--message", message, "--", ...paths],
     env,
   );
+}
+
+/**
+ * Puts the index entries for `paths` back to HEAD's, undoing a `git add`. It
+ * leaves the working tree alone and never throws, since it runs while
+ * recovering from another error.
+ */
+export async function unstageFiles(
+  dir: string,
+  paths: readonly string[],
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  await gitOrUndefined(dir, ["reset", "--quiet", "--", ...paths], env);
 }
 
 /** The names of the repo's remotes, such as `["origin"]`. */

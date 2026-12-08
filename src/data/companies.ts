@@ -1,11 +1,11 @@
 // Company files (ADR-0003): `companies/<slug>.json`, one per Company, and a commit
 // for every write. Every read refuses a file newer than this Leadline (ADR-0008).
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { type Company, parseCompany } from "../core/company.ts";
 import { LeadlineError } from "../core/errors.ts";
 import type { DataRepo } from "./data-repo.ts";
-import { commitFiles } from "./lib/git.ts";
+import { commitFiles, unstageFiles } from "./lib/git.ts";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -45,27 +45,51 @@ export async function readCompany(
 /**
  * Writes each Company to its file and commits them together with `message`,
  * named as `<command>: <subject>`. One call is one commit, so a command that
- * writes many Companies, such as an import, is undone by reverting it.
+ * writes many Companies, such as an import, is undone by reverting it. If the
+ * commit fails, it puts every file back as it was, deleting any it created,
+ * and rethrows, so a failed write leaves the Data repo unchanged.
  */
 export async function writeCompanies(
   repo: DataRepo,
   companies: readonly Company[],
   message: string,
 ): Promise<void> {
-  await Promise.all(
-    companies.map((company) =>
-      writeFile(
-        join(repo.dir, companyPath(company.slug)),
-        `${JSON.stringify(company, null, 2)}\n`,
+  const paths = companies.map(({ slug }) => companyPath(slug));
+  const before = await Promise.all(
+    paths.map((path) => readFileOrUndefined(join(repo.dir, path))),
+  );
+  try {
+    await Promise.all(
+      companies.map((company) =>
+        writeFile(
+          join(repo.dir, companyPath(company.slug)),
+          `${JSON.stringify(company, null, 2)}\n`,
+        ),
       ),
-    ),
-  );
-  await commitFiles(
-    repo.dir,
-    companies.map(({ slug }) => companyPath(slug)),
-    message,
-    repo.env,
-  );
+    );
+    await commitFiles(repo.dir, paths, message, repo.env);
+  } catch (error) {
+    await unstageFiles(repo.dir, paths, repo.env);
+    await Promise.all(
+      paths.map((path, i) => {
+        const file = join(repo.dir, path);
+        const source = before[i];
+        return source === undefined
+          ? rm(file, { force: true })
+          : writeFile(file, source);
+      }),
+    );
+    throw error;
+  }
+}
+
+async function readFileOrUndefined(file: string): Promise<string | undefined> {
+  try {
+    return await readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
 }
 
 function companyPath(slug: string): string {
