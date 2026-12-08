@@ -5,7 +5,10 @@ import type { Command } from "./command.ts";
 import { importCommand } from "./import.ts";
 import { init } from "./init.ts";
 import { judge } from "./judge.ts";
+import { link } from "./link.ts";
 import { list } from "./list.ts";
+import { log } from "./log.ts";
+import { next } from "./next.ts";
 import { open } from "./open.ts";
 import { person } from "./person.ts";
 import { probe } from "./probe.ts";
@@ -19,7 +22,10 @@ export const commands: readonly Command[] = [
   importCommand,
   init,
   judge,
+  link,
   list,
+  log,
+  next,
   open,
   person,
   probe,
