@@ -12,6 +12,7 @@ import {
 import { run } from "../run.ts";
 
 const TODAY = EXAMPLE_TODAY;
+const NOW = "2026-12-07T09:00:00.000Z";
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -24,7 +25,9 @@ async function companyFile(dir: string, slug: string) {
 }
 
 async function leadline(dir: string, ...args: string[]) {
-  return run([...args, "--data-dir", dir], await testEnv(), TODAY);
+  return run([...args, "--data-dir", dir], await testEnv(), TODAY, {
+    now: NOW,
+  });
 }
 
 describe("leadline open", () => {
@@ -300,7 +303,7 @@ describe("leadline person add", () => {
           {
             source: "team-page",
             url: "https://quill.example/about",
-            fetchedAt: expect.any(String),
+            fetchedAt: NOW,
           },
         ],
       },

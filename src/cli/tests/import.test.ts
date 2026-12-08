@@ -15,6 +15,7 @@ import { run } from "../run.ts";
 import { fakeFetch, YC_DIRECTORY } from "./yc-directory.ts";
 
 const TODAY = EXAMPLE_TODAY;
+const NOW = "2026-12-07T09:00:00.000Z";
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -63,17 +64,16 @@ describe("leadline import yc", () => {
 
   test("every fact written carries source yc, the Company's YC page and the fetch time", async () => {
     const dir = await exampleDataRepo();
-    const before = Date.now();
-
     await run(["import", "yc", "--data-dir", dir], await testEnv(), TODAY, {
       fetch: fakeFetch(),
+      now: NOW,
     });
 
     const lanternfish = await companyFile(dir, "lanternfish-labs");
     const from = {
       source: "yc",
       url: "https://www.ycombinator.com/companies/lanternfish-labs",
-      fetchedAt: expect.any(String),
+      fetchedAt: NOW,
     };
     expect(lanternfish.sources).toEqual([from]);
     expect(lanternfish.facts).toEqual({
@@ -86,9 +86,6 @@ describe("leadline import yc", () => {
         ...from,
       },
     });
-    expect(
-      Date.parse(lanternfish.facts.batch?.fetchedAt ?? ""),
-    ).toBeGreaterThanOrEqual(before - 1000);
 
     // No stage in the directory, so no stage fact; no url, so the page is built from the slug.
     const orbit = await companyFile(dir, "orbit-kettle");

@@ -36,7 +36,7 @@ export const probe = defineCommand({
       message: "give one Company's <slug> or --unjudged, not both or neither",
       path: ["slug"],
     }),
-  async handle(input, { env, dataDir, fetch }) {
+  async handle(input, { env, now, dataDir, fetch }) {
     const repo = await openDataRepo(dataDir, env);
     const { roles: profileRoles } = await readProfile(repo);
     const companies = input.slug
@@ -66,11 +66,7 @@ export const probe = defineCommand({
     }
 
     const results = await inBatches(targets, AT_ONCE, async (company) =>
-      recordProbe(
-        company,
-        await probeWebsite(company.website, { fetch }),
-        new Date().toISOString(),
-      ),
+      recordProbe(company, await probeWebsite(company.website, { fetch }), now),
     );
     const commit = input.slug
       ? `probe: ${input.slug}`

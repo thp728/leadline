@@ -53,7 +53,7 @@ export const person = defineCommand({
     source: z.string().trim().min(1).optional(),
     "source-url": z.url().optional(),
   }),
-  async handle(input, { env, dataDir }) {
+  async handle(input, { env, now, dataDir }) {
     const repo = await openDataRepo(dataDir, env);
     if (input["source-url"] && !input.source) {
       throw new LeadlineError(
@@ -61,7 +61,6 @@ export const person = defineCommand({
         [helpLine(input.slug)],
       );
     }
-    const now = new Date().toISOString();
     const source = input.source
       ? {
           source: input.source,

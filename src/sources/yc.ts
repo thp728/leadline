@@ -25,6 +25,8 @@ export interface YcImportOptions {
   readonly filter: Profile | "all";
   /** At most this many Companies that pass the filters, newest batch first. */
   readonly limit: number;
+  /** The fetch time every fact records, as an ISO timestamp. */
+  readonly now: string;
   /** Injected by tests; unset means the global fetch. */
   readonly fetch?: Fetch | undefined;
 }
@@ -61,14 +63,12 @@ export async function readYcDirectory(
 ): Promise<YcImport> {
   const url = options.filter === "all" ? YC_ALL_URL : YC_HIRING_URL;
   const rows = await fetchRows(url, options.fetch ?? fetch);
-  const fetchedAt = new Date().toISOString();
-
   const passed = rows
     .filter((row) => usable(row) && passes(row, options.filter))
     .sort(newestBatchFirst);
   const picked = passed.slice(0, options.limit);
   return {
-    candidates: picked.map((row) => candidate(row, fetchedAt)),
+    candidates: picked.map((row) => candidate(row, options.now)),
     read: rows.length,
     filteredOut: rows.length - passed.length,
     overLimit: passed.length - picked.length,

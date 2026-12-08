@@ -5,16 +5,21 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { LeadlineError } from "../core/errors.ts";
-import type { Fetch } from "../sources/fetch.ts";
-import { type Command, type Flag, fullName } from "./lib/command.ts";
+import {
+  type Command,
+  type Context,
+  type Flag,
+  fullName,
+} from "./lib/command.ts";
 import { commands } from "./lib/commands.ts";
 import { home } from "./lib/home.ts";
 import { type Document, errorDocument, render } from "./lib/output.ts";
 
-/** What a test may swap out. The bin passes none, so sources reach the real network. */
-export interface RunOptions {
-  readonly fetch?: Fetch | undefined;
-}
+/**
+ * What a test may swap out. The bin passes none, so sources reach the real
+ * network and `now` is the clock's time when the run starts.
+ */
+export type RunOptions = Partial<Pick<Context, "fetch" | "now">>;
 
 export interface RunResult {
   readonly stdout: string;
@@ -99,6 +104,7 @@ export async function run(
     const document: Document = await command.handle(input.data, {
       env,
       today,
+      now: options.now ?? new Date().toISOString(),
       dataDir: typeof dataDir === "string" ? dataDir : undefined,
       fetch: options.fetch,
     });

@@ -36,12 +36,13 @@ export const importCommand = defineCommand({
     limit: z.coerce.number().int().positive().default(DEFAULT_LIMIT),
     all: z.boolean().default(false),
   }),
-  async handle(input, { env, dataDir, fetch }) {
+  async handle(input, { env, now, dataDir, fetch }) {
     const repo = await openDataRepo(dataDir, env);
     const filter = input.all ? "all" : await readProfile(repo);
     const directory = await readYcDirectory({
       filter,
       limit: input.limit,
+      now,
       fetch,
     });
 

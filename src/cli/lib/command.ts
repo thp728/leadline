@@ -19,6 +19,8 @@ export interface Context {
   readonly env: NodeJS.ProcessEnv;
   /** The user's local calendar day, `YYYY-MM-DD`. */
   readonly today: string;
+  /** This run's moment as an ISO timestamp, the one every fetch time and probe time records. */
+  readonly now: string;
   /** `--data-dir`, which every command accepts; pass it to `openDataRepo`. */
   readonly dataDir: string | undefined;
   /** The `fetch` sources use; unset means the real network. Tests pass a fake one. */
