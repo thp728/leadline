@@ -1,0 +1,52 @@
+name: Release
+
+# Publishes leadline to npm when a v<version> tag is pushed (ADR-0006). npm
+# trusted publishing authenticates this workflow by OIDC, so no npm token is
+# stored, and each release carries provenance. The README's "Release" section
+# has the one-time npm setup this needs.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v5
+      # Installs the pnpm version named in package.json's packageManager field.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      # Before installing: a tag that isn't v<package.json's version> publishes nothing.
+      # Needs Node 24, which strips the script's types.
+      - name: Refuse a tag that doesn't match package.json's version
+        run: node scripts/release-tag.ts "$GITHUB_REF_NAME"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Privacy check
+        run: pnpm privacy
+      # prepack builds dist/. A tag checkout is a detached HEAD, so the release
+      # tag check above stands in for pnpm's branch check. A version already on
+      # npm isn't published again: 0.1.0 was published by hand, and a rerun after
+      # a failed release step must not try twice.
+      - name: Publish to npm
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [ -n "$(npm view "leadline@$version" version 2>/dev/null)" ]; then
+            echo "leadline@$version is already on npm; only the GitHub release is created."
+          else
+            pnpm publish --provenance --no-git-checks
+          fi
+      - name: Create the GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

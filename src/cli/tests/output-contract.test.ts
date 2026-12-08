@@ -1,5 +1,6 @@
 // The CLI's output contract (ADR-0004): TOON by default, the same content as
 // JSON, the error document for exit 1 and 2, `--help`, and the home view.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
@@ -81,7 +82,11 @@ describe("bare leadline", () => {
   test("--version prints the package version", async () => {
     const result = await run(["--version"], await testEnv(), TODAY);
 
-    expect(result).toEqual({ stdout: "0.0.0\n", exitCode: 0 });
+    // Read rather than written out, so a release's version bump needs no test edit.
+    const { version } = JSON.parse(
+      readFileSync(`${REPO_ROOT}/package.json`, "utf8"),
+    ) as { version: string };
+    expect(result).toEqual({ stdout: `${version}\n`, exitCode: 0 });
   });
 });
 
