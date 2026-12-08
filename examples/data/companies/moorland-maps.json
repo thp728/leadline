@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "slug": "moorland-maps",
+  "name": "Moorland Maps",
+  "website": "https://moorland-maps.example",
+  "domain": "moorland-maps.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2024-03-01T09:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "strong",
+    "judgedOn": "2024-03-02",
+    "reasons": {
+      "ownership": "The second engineer would own the offline map tiles",
+      "stage": "Seed, just closed",
+      "team": "The founders built mapping tools for harbour pilots"
+    }
+  },
+  "people": [
+    {
+      "id": "owen-castellanos",
+      "name": "Owen Castellanos",
+      "role": "Co-founder",
+      "handle": "@owenmaps",
+      "email": null,
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://moorland-maps.example/team",
+          "fetchedAt": "2024-03-01T09:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "accepted",
+      "openedOn": "2024-03-03",
+      "closedOn": "2024-05-10",
+      "closeReason": "joined as the second engineer",
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2024-03-04",
+          "kind": "message",
+          "person": "owen-castellanos",
+          "channel": "x",
+          "text": "Hi Owen, I'd love to work on offline tiles. Are you hiring?"
+        },
+        {
+          "date": "2024-03-07",
+          "kind": "reply",
+          "person": "owen-castellanos",
+          "channel": "x",
+          "text": "We are. Coffee on Tuesday?"
+        },
+        {
+          "date": "2024-03-20",
+          "kind": "interview",
+          "person": "owen-castellanos",
+          "round": 1,
+          "interviewType": "founders"
+        },
+        {
+          "date": "2024-04-30",
+          "kind": "offer",
+          "person": "owen-castellanos",
+          "channel": "email"
+        },
+        {
+          "date": "2024-05-10",
+          "kind": "note",
+          "text": "Accepted; start date 3 June."
+        }
+      ]
+    }
+  ]
+}

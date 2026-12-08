@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "slug": "hanami-labs",
+  "name": "Hanami 花見 Labs",
+  "website": "https://hanami-labs.example",
+  "domain": "hanami-labs.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-26T08:00:00.000Z"
+    }
+  ],
+  "facts": {
+    "location": {
+      "value": "Northmere",
+      "source": "website",
+      "url": "https://hanami-labs.example",
+      "fetchedAt": "2026-11-26T08:00:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "maybe",
+    "judgedOn": "2026-11-26",
+    "reasons": {
+      "ownership": "Would own the recipe-planning engine, alongside two contractors",
+      "stage": "Pre-seed; the runway is unclear",
+      "team": "The founders shipped Kōji, a bakery app used in three cities"
+    }
+  },
+  "people": [
+    {
+      "id": "zo-marchetti-ta",
+      "name": "Zoë Marchetti-Ōta",
+      "role": "Co-founder & CEO",
+      "handle": "@zoe.ota",
+      "email": "zoe@hanami-labs.example",
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://hanami-labs.example/team",
+          "fetchedAt": "2026-11-26T08:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "talking",
+      "openedOn": "2026-11-27",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "send three times for the intro call",
+        "date": "2026-12-14"
+      },
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-11-28",
+          "kind": "message",
+          "person": "zo-marchetti-ta",
+          "channel": "x",
+          "text": "Hi Zoë, I've used Kōji every weekend since the Northmere launch, and the way it plans a week of baking around what's already in the cupboard is the part I keep thinking about. I build planning tools for a living: two years on shift rosters, one on delivery routes. If Hanami is hiring its first engineer for the recipe-planning engine, I'd love to hear how you're thinking about it, even if the answer is \"not yet\"."
+        },
+        {
+          "date": "2026-12-02",
+          "kind": "reply",
+          "person": "zo-marchetti-ta",
+          "channel": "x",
+          "text": "Thanks for writing — très bien timed. 🌸 Could you do a call next week? 来週はいかがですか？"
+        }
+      ]
+    }
+  ]
+}

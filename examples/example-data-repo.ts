@@ -2,8 +2,10 @@
 // temp folder and turned into a Git repo with one commit, since the code repo
 // can't hold a nested .git.
 //
-//   import { exampleDataRepo, testEnv } from "../../../examples/example-data-repo.ts";
+//   import { EXAMPLE_TODAY, exampleDataRepo, testEnv } from "../../../examples/example-data-repo.ts";
 //   pnpm example     prints the folder of a fresh copy, for development
+//
+// What it covers, and why its dates are fixed: examples/README.md.
 import { execFileSync } from "node:child_process";
 import { cp, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,6 +13,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const EXAMPLE_DATA = fileURLToPath(new URL("./data/", import.meta.url));
+
+/**
+ * The day the Example data repo is written as of, `YYYY-MM-DD`. Its dates are
+ * fixed, so a test that passes this as today sees the same due, overdue and
+ * future Next actions and returning parked Opportunities forever.
+ */
+export const EXAMPLE_TODAY = "2026-12-07";
 
 // A made-up identity, so commits never depend on the machine's Git config.
 const GIT_IDENTITY = {

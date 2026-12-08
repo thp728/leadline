@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "slug": "driftwood-analytics",
+  "name": "Driftwood Analytics",
+  "website": "https://driftwood.example",
+  "domain": "driftwood.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-09-30T11:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "no",
+    "judgedOn": "2026-11-15",
+    "reasons": {
+      "ownership": "The role became sales engineering, with no product to own",
+      "stage": "Profitable but shrinking",
+      "team": "unknown"
+    }
+  },
+  "people": [],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "withdrawn",
+      "openedOn": "2026-10-01",
+      "closedOn": "2026-11-14",
+      "closeReason": "the role moved to a sales-engineering focus",
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-10-02",
+          "kind": "applied",
+          "role": "Product Engineer",
+          "url": "https://jobs.lever.co/driftwood/product-engineer"
+        },
+        {
+          "date": "2026-10-20",
+          "kind": "interview",
+          "round": 1,
+          "interviewType": "hiring manager"
+        },
+        {
+          "date": "2026-11-14",
+          "kind": "note",
+          "text": "Withdrew after the second call re-scoped the role."
+        }
+      ]
+    }
+  ]
+}

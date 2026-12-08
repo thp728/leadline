@@ -5,12 +5,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
+  EXAMPLE_TODAY,
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
 import { run } from "../run.ts";
 
-const TODAY = "2026-12-07";
+const TODAY = EXAMPLE_TODAY;
 
 async function exampleWithProfile(
   edit: (profile: string) => string,

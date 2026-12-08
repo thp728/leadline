@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "slug": "fernhollow-studio",
+  "name": "Fernhollow Studio",
+  "website": "https://fernhollow.example",
+  "domain": "fernhollow.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-07-30T09:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "maybe",
+    "judgedOn": "2026-08-01",
+    "reasons": {
+      "ownership": "Would own the level editor and its tooling",
+      "stage": "Profitable from its second game",
+      "team": "A small team that has shipped together for years"
+    }
+  },
+  "people": [
+    {
+      "id": "dmitri-sato",
+      "name": "Dmitri Sato",
+      "role": "Head of Engineering",
+      "handle": "@dsato",
+      "email": null,
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://fernhollow.example/team",
+          "fetchedAt": "2026-07-30T09:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "declined",
+      "openedOn": "2026-08-02",
+      "closedOn": "2026-09-15",
+      "closeReason": "the offer was fully on-site in Lowfield, five days a week",
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-08-03",
+          "kind": "message",
+          "person": "dmitri-sato",
+          "channel": "x",
+          "text": "Hi Dmitri, the level editor in your last game is the best I've used. Any room for a tools engineer?"
+        },
+        {
+          "date": "2026-08-06",
+          "kind": "reply",
+          "person": "dmitri-sato",
+          "channel": "phone",
+          "text": "Called back to set up a pairing session."
+        },
+        {
+          "date": "2026-08-20",
+          "kind": "interview",
+          "person": "dmitri-sato",
+          "round": 1,
+          "interviewType": "pairing"
+        },
+        {
+          "date": "2026-09-10",
+          "kind": "offer",
+          "person": "dmitri-sato",
+          "channel": "email",
+          "text": "Tools engineer, on-site five days a week."
+        },
+        {
+          "date": "2026-09-15",
+          "kind": "note",
+          "text": "Declined by email and asked to stay in touch."
+        }
+      ]
+    }
+  ]
+}

@@ -3,13 +3,14 @@ import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  EXAMPLE_TODAY,
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
 import { fakeWeb, json, page } from "../../../examples/fake-web.ts";
 import { run } from "../run.ts";
 
-const TODAY = "2026-12-07";
+const TODAY = EXAMPLE_TODAY;
 const NOW = "2026-12-07T09:00:00.000Z";
 
 const NORTHWIND_CAREERS = page(
@@ -261,7 +262,7 @@ describe("leadline probe <slug>", () => {
 });
 
 describe("leadline probe --unjudged", () => {
-  // harbor-signal has a Verdict, so only the other three are probed.
+  // Only the four unjudged Companies are probed; the judged ones are skipped.
   test("probes every unjudged Company in one commit", async () => {
     const dir = await exampleDataRepo();
     const web = fakeWeb({
@@ -279,15 +280,16 @@ describe("leadline probe --unjudged", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "probed[3]{slug,outcome,roles,detail}:
+      "probed[4]{slug,outcome,roles,detail}:
         harbor-loom,failed,none found,"Could not read any of the website's pages: https://harborloom.example answered HTTP 404; https://harborloom.example/careers answered HTTP 404; https://harborloom.example/jobs answered HTTP 404."
         northwind-ai,found,"2 open, 1 matching","Read 2 roles from the greenhouse board \`northwind\` linked on https://northwind.example."
         quill-labs,no-board,none found,"No Greenhouse, Ashby or Lever board is linked from https://quill.example."
-      commit: "probe: 3 companies"
+        tallow-systems,failed,none found,"Could not read any of the website's pages: https://tallow.example answered HTTP 404; https://tallow.example/careers answered HTTP 404; https://tallow.example/jobs answered HTTP 404."
+      commit: "probe: 4 companies"
       help[2]: "Run \`leadline show <slug>\` to see its roles, with those matching your Profile marked",Run \`leadline list --fields roles\` to compare open roles across Companies
       "
     `);
-    expect(lastCommit(dir)).toBe("probe: 3 companies");
+    expect(lastCommit(dir)).toBe("probe: 4 companies");
     const quill = await readCompanyFile(dir, "quill-labs");
     expect(quill.probes).toHaveLength(1);
   });
@@ -424,12 +426,26 @@ describe("probed roles in show and list", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 4 of 4
-      companies[4]{slug,name,verdict,status,roles}:
+      "total: 18 of 18
+      companies[18]{slug,name,verdict,status,roles}:
+        brightwater-health,Brightwater Health,maybe,reached,"-"
+        copperline-freight,Copperline Freight,maybe,parked,"-"
+        driftwood-analytics,Driftwood Analytics,no,"-","-"
+        fernhollow-studio,Fernhollow Studio,maybe,"-","-"
+        glasswing-data,Glasswing Data,strong,offer,"-"
+        hanami-labs,Hanami 花見 Labs,maybe,talking,"-"
         harbor-loom,Harbor Loom,unjudged,talking,"-"
         harbor-signal,Harbor Signal,strong,"-","-"
+        ironbark-security,Ironbark Security,no,"-","-"
+        kestrel-robotics,Kestrel Robotics,strong,reached,"3 open, 2 matching"
+        lumen-forge,Lumen Forge,strong,open,"-"
+        moorland-maps,Moorland Maps,strong,"-","-"
+        mossbank-energy,Mossbank Energy,maybe,parked,"-"
         northwind-ai,Northwind AI,unjudged,"-","2 open, 1 matching"
+        orbital-pantry,Orbital Pantry,strong,interviewing,"-"
         quill-labs,Quill Labs,unjudged,"-","-"
+        saltmarsh-bio,Saltmarsh Bio,strong,"-","-"
+        tallow-systems,Tallow Systems,unjudged,"-","-"
       help[2]: Run \`leadline show <slug>\` to see a Company's facts and sources,"Run \`leadline list --fields <field,...>\` to add columns, such as website or a fact name"
       "
     `);

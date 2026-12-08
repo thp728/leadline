@@ -5,12 +5,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
+  EXAMPLE_TODAY,
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
 import { run } from "../run.ts";
 
-const TODAY = "2026-12-07";
+const TODAY = EXAMPLE_TODAY;
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -371,8 +372,9 @@ describe("leadline list --status", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 1 of 2
-      opportunities[1]{slug,status,next}:
+      "total: 2 of 14
+      opportunities[2]{slug,status,next}:
+        hanami-labs,talking,2026-12-14
         harbor-loom,talking,2026-12-09
       help[2]: Run \`leadline show <slug>\` to see a Company and its Opportunity,Run \`leadline status <slug> <status>\` to move an Opportunity on
       "
@@ -386,22 +388,25 @@ describe("leadline list --status", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 1 of 2
-      opportunities[1]{slug,status,next}:
+      "total: 2 of 14
+      opportunities[2]{slug,status,next}:
         harbor-loom,lost,"-"
+        saltmarsh-bio,lost,"-"
       help[2]: Run \`leadline show <slug>\` to see a Company and its Opportunity,Run \`leadline status <slug> <status>\` to move an Opportunity on
       "
     `);
   });
 
   test("says so when no Opportunity is at that Status", async () => {
+    // The Example data repo has every Status, so its one offer is accepted first.
     const dir = await exampleDataRepo();
+    await leadline(dir, "status", "glasswing-data", "accepted");
 
     const result = await leadline(dir, "list", "--status", "offer");
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "total: 0 of 2
+      "total: 0 of 14
       opportunities: []
       empty: No Opportunity is offer.
       help[2]: Run \`leadline show <slug>\` to see a Company and its Opportunity,Run \`leadline status <slug> <status>\` to move an Opportunity on

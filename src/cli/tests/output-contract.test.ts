@@ -3,12 +3,13 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
+  EXAMPLE_TODAY,
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
 import { run } from "../run.ts";
 
-const TODAY = "2026-12-07";
+const TODAY = EXAMPLE_TODAY;
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url)).replace(
   /\/$/,
   "",
