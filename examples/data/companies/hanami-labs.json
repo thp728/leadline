@@ -32,7 +32,7 @@
   },
   "people": [
     {
-      "id": "zo-marchetti-ta",
+      "id": "zoe-marchetti-ota",
       "name": "Zoë Marchetti-Ōta",
       "role": "Co-founder & CEO",
       "handle": "@zoe.ota",
@@ -65,14 +65,14 @@
         {
           "date": "2026-11-28",
           "kind": "message",
-          "person": "zo-marchetti-ta",
+          "person": "zoe-marchetti-ota",
           "channel": "x",
           "text": "Hi Zoë, I've used Kōji every weekend since the Northmere launch, and the way it plans a week of baking around what's already in the cupboard is the part I keep thinking about. I build planning tools for a living: two years on shift rosters, one on delivery routes. If Hanami is hiring its first engineer for the recipe-planning engine, I'd love to hear how you're thinking about it, even if the answer is \"not yet\"."
         },
         {
           "date": "2026-12-02",
           "kind": "reply",
-          "person": "zo-marchetti-ta",
+          "person": "zoe-marchetti-ota",
           "channel": "x",
           "text": "Thanks for writing — très bien timed. 🌸 Could you do a call next week? 来週はいかがですか？"
         }

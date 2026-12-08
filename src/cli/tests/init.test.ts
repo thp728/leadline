@@ -135,7 +135,8 @@ describe("leadline init", () => {
       # The version of this file's format. Leadline sets it; leave it as it is.
       schemaVersion = 1
 
-      # The job titles you are targeting. Sources such as the YC importer filter on them.
+      # The job titles you are targeting. probe, show and list mark the open roles that
+      # match one. The YC import doesn't use them: it filters on size, locations and hiring.
       roles = ["Your target role", "Another role you would take"]
 
       # The company headcount you want, from min to max people inclusive.

@@ -5,11 +5,11 @@
 import { z } from "zod";
 import { LeadlineError } from "./errors.ts";
 import { type Provenance, ProvenanceSchema, text } from "./lib/provenance.ts";
-import { slugify, unusedSlug } from "./slug.ts";
+import { SlugSchema, slugify, unusedSlug } from "./slug.ts";
 
 export const PersonSchema = z.strictObject({
   /** Slugged from the name, with `-2` for a second Person of the same name. */
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  id: SlugSchema,
   name: text,
   role: text.nullable(),
   handle: text.nullable(),
@@ -71,8 +71,10 @@ export function addPerson<C extends Staffed>(
   const slug = slugify(name);
   if (!slug) {
     throw new LeadlineError(
-      `The name "${input.name}" has no letters or digits to make a Person's id from.`,
-      [`Run \`leadline person add ${company.slug} --name <name>\``],
+      `The name "${input.name}" has no letters a-z or digits 0-9 to make a Person's id from, even with accents removed.`,
+      [
+        `Run \`leadline person add ${company.slug} --name <name>\` with the name in Latin letters`,
+      ],
     );
   }
   const person: Person = {

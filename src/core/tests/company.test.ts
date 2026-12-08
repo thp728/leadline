@@ -120,8 +120,20 @@ describe("addCompany", () => {
     expect(() =>
       addCompany([], { name: "!!!", website: "acme.example", source: MANUAL }),
     ).toThrowErrorMatchingInlineSnapshot(
-      `[LeadlineError: The name "!!!" has no letters or digits to make a slug from.]`,
+      `[LeadlineError: The name "!!!" has no letters a-z or digits 0-9 to make a slug from, even with accents removed.]`,
     );
+  });
+
+  test("refuses a name with no Latin letters, saying so", () => {
+    expect(() =>
+      addCompany([], { name: "東京", website: "acme.example", source: MANUAL }),
+    ).toThrowErrorMatchingInlineSnapshot(
+      `[LeadlineError: The name "東京" has no letters a-z or digits 0-9 to make a slug from, even with accents removed.]`,
+    );
+  });
+
+  test("slugs an accented name by its plain letters", () => {
+    expect(added([], "Kōji Café", "koji.example").slug).toBe("koji-cafe");
   });
 });
 

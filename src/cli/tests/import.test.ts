@@ -10,11 +10,14 @@ import {
   exampleDataRepo,
   testEnv,
 } from "../../../examples/example-data-repo.ts";
+import { fakeWeb } from "../../../examples/fake-web.ts";
 import type { Company } from "../../core/company.ts";
+import { YC_HIRING_URL } from "../../sources/yc.ts";
 import { run } from "../run.ts";
-import { fakeFetch } from "./yc-directory.ts";
+import { YC_DIRECTORY, ycWeb } from "./yc-directory.ts";
 
 const TODAY = EXAMPLE_TODAY;
+const NOW = "2026-12-07T09:00:00.000Z";
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -29,17 +32,17 @@ async function companyFile(dir: string, slug: string): Promise<Company> {
 describe("leadline import yc", () => {
   test("imports the hiring Companies that pass the Profile's filters, in one commit", async () => {
     const dir = await exampleDataRepo();
-    const fetch = fakeFetch();
+    const web = ycWeb();
 
     const result = await run(
       ["import", "yc", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch },
+      { fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
-    expect(fetch.urls).toEqual([
+    expect(web.requested).toEqual([
       "https://yc-oss.github.io/api/companies/hiring.json",
     ]);
     expect(result.stdout).toMatchInlineSnapshot(`
@@ -63,17 +66,16 @@ describe("leadline import yc", () => {
 
   test("every fact written carries source yc, the Company's YC page and the fetch time", async () => {
     const dir = await exampleDataRepo();
-    const before = Date.now();
-
     await run(["import", "yc", "--data-dir", dir], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
+      now: NOW,
     });
 
     const lanternfish = await companyFile(dir, "lanternfish-labs");
     const from = {
       source: "yc",
       url: "https://www.ycombinator.com/companies/lanternfish-labs",
-      fetchedAt: expect.any(String),
+      fetchedAt: NOW,
     };
     expect(lanternfish.sources).toEqual([from]);
     expect(lanternfish.facts).toEqual({
@@ -86,9 +88,6 @@ describe("leadline import yc", () => {
         ...from,
       },
     });
-    expect(
-      Date.parse(lanternfish.facts.batch?.fetchedAt ?? ""),
-    ).toBeGreaterThanOrEqual(before - 1000);
 
     // No stage in the directory, so no stage fact; no url, so the page is built from the slug.
     const orbit = await companyFile(dir, "orbit-kettle");
@@ -111,7 +110,7 @@ describe("leadline import yc", () => {
     );
 
     await run(["import", "yc", "--data-dir", dir], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     // Already from yc with these facts: untouched.
@@ -129,12 +128,12 @@ describe("leadline import yc", () => {
     const dir = await exampleDataRepo();
     const env = await testEnv();
     await run(["import", "yc", "--data-dir", dir], env, TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
     const head = git(dir, "rev-parse", "HEAD");
 
     const again = await run(["import", "yc", "--data-dir", dir], env, TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     expect(again.exitCode).toBe(0);
@@ -155,17 +154,17 @@ describe("leadline import yc", () => {
 
   test("--all skips every filter and reads the full directory, newest batch first up to --limit", async () => {
     const dir = await exampleDataRepo();
-    const fetch = fakeFetch();
+    const web = ycWeb();
 
     const result = await run(
       ["import", "yc", "--all", "--limit", "3", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch },
+      { fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
-    expect(fetch.urls).toEqual([
+    expect(web.requested).toEqual([
       "https://yc-oss.github.io/api/companies/all.json",
     ]);
     expect(result.stdout).toMatchInlineSnapshot(`
@@ -184,6 +183,27 @@ describe("leadline import yc", () => {
     expect(git(dir, "log", "-1", "--format=%s")).toBe("import yc: 2 added\n");
   });
 
+  test("a row with neither url nor slug has no YC page to source its facts, so it is filtered out", async () => {
+    const dir = await exampleDataRepo();
+    const [lanternfish] = YC_DIRECTORY;
+    const { url: _url, slug: _slug, ...pageless } = lanternfish ?? {};
+
+    const result = await run(
+      ["import", "yc", "--data-dir", dir, "--json"],
+      await testEnv(),
+      TODAY,
+      { fetch: ycWeb([pageless]).fetch },
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      read: 1,
+      added: [],
+      filteredOut: 1,
+    });
+    expect(git(dir, "log", "--format=%s")).toBe("example: data repo\n");
+  });
+
   test("a directory that answers with an error imports nothing and exits 1", async () => {
     const dir = await exampleDataRepo();
 
@@ -191,7 +211,14 @@ describe("leadline import yc", () => {
       ["import", "yc", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: fakeFetch({ message: "unavailable" }, 503) },
+      {
+        fetch: fakeWeb({
+          [YC_HIRING_URL]: Response.json(
+            { message: "unavailable" },
+            { status: 503 },
+          ),
+        }).fetch,
+      },
     );
 
     expect(result.exitCode).toBe(1);
@@ -205,7 +232,7 @@ describe("leadline import yc", () => {
 
   test("a source other than yc exits 1, naming the one there is", async () => {
     const result = await run(["import", "crunchbase"], await testEnv(), TODAY, {
-      fetch: fakeFetch(),
+      fetch: ycWeb().fetch,
     });
 
     expect(result.exitCode).toBe(1);

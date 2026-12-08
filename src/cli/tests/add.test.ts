@@ -10,6 +10,7 @@ import {
 import { run } from "../run.ts";
 
 const TODAY = EXAMPLE_TODAY;
+const NOW = "2026-12-07T09:00:00.000Z";
 
 function git(dir: string, ...args: string[]): string {
   return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -37,6 +38,7 @@ describe("leadline add", () => {
       ],
       await testEnv(),
       TODAY,
+      { now: NOW },
     );
 
     expect(result.exitCode).toBe(0);
@@ -59,7 +61,7 @@ describe("leadline add", () => {
       name: "Acme Robotics",
       website: "https://acme.example",
       domain: "acme.example",
-      sources: [{ source: "manual", url: null, fetchedAt: expect.any(String) }],
+      sources: [{ source: "manual", url: null, fetchedAt: NOW }],
       facts: {},
       roles: null,
       probes: [],
@@ -67,7 +69,6 @@ describe("leadline add", () => {
       people: [],
       opportunities: [],
     });
-    expect(Date.parse(file.sources[0].fetchedAt)).not.toBeNaN();
     expect(git(dir, "log", "--format=%s")).toBe(
       "add: acme-robotics\nexample: data repo\n",
     );

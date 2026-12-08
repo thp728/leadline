@@ -19,6 +19,8 @@ export interface Context {
   readonly env: NodeJS.ProcessEnv;
   /** The user's local calendar day, `YYYY-MM-DD`. */
   readonly today: string;
+  /** This run's moment as an ISO timestamp, the one every fetch time and probe time records. */
+  readonly now: string;
   /** `--data-dir`, which every command accepts; pass it to `openDataRepo`. */
   readonly dataDir: string | undefined;
   /** The `fetch` sources use; unset means the real network. Tests pass a fake one. */
@@ -41,6 +43,16 @@ export interface Command<Input = unknown> {
   /** Validates the parsed flags and positionals, keyed by name. A failure exits 1, naming the field. */
   readonly input: z.ZodType<Input>;
   handle(input: Input, context: Context): Promise<Document>;
+}
+
+/**
+ * The command as a user types it, such as `import yc` or `person add`: the words
+ * of its usage line after `leadline`, up to the first placeholder or flag.
+ */
+export function fullName(command: Command): string {
+  const words = command.usage.split(" ").slice(1);
+  const end = words.findIndex((word) => /^[<[(-]/.test(word));
+  return words.slice(0, end === -1 ? undefined : end).join(" ");
 }
 
 /** Declares a command, inferring its input type from its schema. */

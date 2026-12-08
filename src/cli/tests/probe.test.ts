@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
   EXAMPLE_TODAY,
   exampleDataRepo,
@@ -12,6 +12,7 @@ import { run } from "../run.ts";
 
 const TODAY = EXAMPLE_TODAY;
 const NOW = "2026-12-07T09:00:00.000Z";
+const A_DAY_LATER = "2026-12-08T09:00:00.000Z";
 
 const NORTHWIND_CAREERS = page(
   '<a href="https://boards.greenhouse.io/northwind">See our open roles</a>',
@@ -45,15 +46,6 @@ function lastCommit(dir: string): string {
   }).trim();
 }
 
-beforeEach(() => {
-  // Only Date: Git and timeouts keep their real clocks.
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
 describe("leadline probe <slug>", () => {
   test("records the roles of the board a careers page links, with source and fetch time", async () => {
     const dir = await exampleDataRepo();
@@ -67,7 +59,7 @@ describe("leadline probe <slug>", () => {
       ["probe", "northwind-ai", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: web.fetch },
+      { now: NOW, fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
@@ -116,15 +108,15 @@ describe("leadline probe <slug>", () => {
       [NORTHWIND_BOARD_API]: NORTHWIND_BOARD,
     });
     const env = await testEnv();
-    const probe = () =>
+    const probe = (now: string) =>
       run(["probe", "northwind-ai", "--data-dir", dir], env, TODAY, {
+        now,
         fetch: web.fetch,
       });
-    await probe();
+    await probe(NOW);
     const first = await readCompanyFile(dir, "northwind-ai");
 
-    vi.setSystemTime(new Date("2026-12-08T09:00:00.000Z"));
-    const result = await probe();
+    const result = await probe(A_DAY_LATER);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain(
@@ -134,7 +126,7 @@ describe("leadline probe <slug>", () => {
     expect(second.roles).toEqual(first.roles);
     expect(second.probes.map(({ at }: { at: string }) => at)).toEqual([
       NOW,
-      "2026-12-08T09:00:00.000Z",
+      A_DAY_LATER,
     ]);
   });
 
@@ -142,6 +134,7 @@ describe("leadline probe <slug>", () => {
     const dir = await exampleDataRepo();
     const env = await testEnv();
     await run(["probe", "northwind-ai", "--data-dir", dir], env, TODAY, {
+      now: NOW,
       fetch: fakeWeb({
         "https://northwind.example": NORTHWIND_CAREERS,
         [NORTHWIND_BOARD_API]: NORTHWIND_BOARD,
@@ -149,7 +142,6 @@ describe("leadline probe <slug>", () => {
     });
     const earlier = await readCompanyFile(dir, "northwind-ai");
 
-    vi.setSystemTime(new Date("2026-12-08T09:00:00.000Z"));
     const web = fakeWeb({
       "https://northwind.example": page("<h1>Northwind AI</h1>"),
       "https://northwind.example/careers": page("<p>Write to us.</p>"),
@@ -158,7 +150,7 @@ describe("leadline probe <slug>", () => {
       ["probe", "northwind-ai", "--data-dir", dir],
       env,
       TODAY,
-      { fetch: web.fetch },
+      { now: A_DAY_LATER, fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
@@ -177,7 +169,7 @@ describe("leadline probe <slug>", () => {
     const company = await readCompanyFile(dir, "northwind-ai");
     expect(company.roles).toEqual(earlier.roles);
     expect(company.probes.at(-1)).toEqual({
-      at: "2026-12-08T09:00:00.000Z",
+      at: A_DAY_LATER,
       outcome: "no-board",
       detail:
         "No Greenhouse, Ashby or Lever board is linked from https://northwind.example, https://northwind.example/careers.",
@@ -188,6 +180,7 @@ describe("leadline probe <slug>", () => {
     const dir = await exampleDataRepo();
     const env = await testEnv();
     await run(["probe", "northwind-ai", "--data-dir", dir], env, TODAY, {
+      now: NOW,
       fetch: fakeWeb({
         "https://northwind.example": NORTHWIND_CAREERS,
         [NORTHWIND_BOARD_API]: NORTHWIND_BOARD,
@@ -205,6 +198,7 @@ describe("leadline probe <slug>", () => {
       env,
       TODAY,
       {
+        now: NOW,
         fetch: fakeWeb({
           "https://northwind.example": dropped,
           "https://northwind.example/careers": dropped,
@@ -235,6 +229,7 @@ describe("leadline probe <slug>", () => {
       await testEnv(),
       TODAY,
       {
+        now: NOW,
         fetch: fakeWeb({
           "https://quill.example": page(
             '<iframe src="https://jobs.ashbyhq.com/quill/embed"></iframe>',
@@ -275,7 +270,7 @@ describe("leadline probe --unjudged", () => {
       ["probe", "--unjudged", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: web.fetch },
+      { now: NOW, fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(0);
@@ -302,7 +297,7 @@ describe("leadline probe --unjudged", () => {
       ["probe", "--unjudged", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: fakeWeb({}).fetch },
+      { now: NOW, fetch: fakeWeb({}).fetch },
     );
 
     expect(result.exitCode).toBe(0);
@@ -327,7 +322,7 @@ describe("leadline probe input", () => {
       [...argv, "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: fakeWeb({}).fetch },
+      { now: NOW, fetch: fakeWeb({}).fetch },
     );
 
     expect(result.exitCode).toBe(1);
@@ -346,7 +341,7 @@ describe("leadline probe input", () => {
       ["probe", "nobody-inc", "--data-dir", dir],
       await testEnv(),
       TODAY,
-      { fetch: web.fetch },
+      { now: NOW, fetch: web.fetch },
     );
 
     expect(result.exitCode).toBe(1);
@@ -365,6 +360,7 @@ describe("probed roles in show and list", () => {
       await testEnv(),
       TODAY,
       {
+        now: NOW,
         fetch: fakeWeb({
           "https://northwind.example": NORTHWIND_CAREERS,
           [NORTHWIND_BOARD_API]: NORTHWIND_BOARD,

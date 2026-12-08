@@ -35,12 +35,12 @@ export const add = defineCommand({
     source: z.string().trim().min(1).default("manual"),
     "source-url": z.url().optional(),
   }),
-  async handle(input, { env, dataDir }) {
+  async handle(input, { env, now, dataDir }) {
     const repo = await openDataRepo(dataDir, env);
     const source = {
       source: input.source,
       url: input["source-url"] ?? null,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt: now,
     };
     const { outcome, company } = addCompany(await readCompanies(repo), {
       name: input.name,

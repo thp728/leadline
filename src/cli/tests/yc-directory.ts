@@ -1,5 +1,5 @@
 // A made-up response from the YC directory mirror, in the shape v0's ycSource
-// read (commit 3cea98e), and a fetch that serves it so no test reaches the
+// read (commit 3cea98e), and a fake web that serves it so no test reaches the
 // network. Every company here is invented; checked against the Example data
 // repo's Profile (5 to 150 people, Port Avalon or Remote):
 //
@@ -8,6 +8,9 @@
 //   ironmill-freight                 too many people
 //   faraway-systems                  outside the Profile's locations
 //   quiet-harbor                     not hiring
+import { fakeWeb, json } from "../../../examples/fake-web.ts";
+import { YC_ALL_URL, YC_HIRING_URL } from "../../sources/yc.ts";
+
 export const YC_DIRECTORY = [
   {
     name: "Lanternfish Labs",
@@ -90,20 +93,13 @@ export const YC_DIRECTORY = [
   },
 ];
 
-/** A fetch that answers every request with `body` and `status`, recording each URL asked for. */
-export function fakeFetch(
-  body: unknown = YC_DIRECTORY,
-  status = 200,
-): typeof globalThis.fetch & { readonly urls: string[] } {
-  const urls: string[] = [];
-  const fetch = async (input: string | URL | Request) => {
-    urls.push(String(input instanceof Request ? input.url : input));
-    return new Response(JSON.stringify(body), {
-      status,
-      headers: { "content-type": "application/json" },
-    });
-  };
-  return Object.assign(fetch, { urls }) as typeof globalThis.fetch & {
-    readonly urls: string[];
-  };
+/**
+ * A made-up web serving `directory` at both of the mirror's URLs, the hiring list
+ * and the full one. `requested` lists every URL fetched.
+ */
+export function ycWeb(directory: unknown = YC_DIRECTORY) {
+  return fakeWeb({
+    [YC_HIRING_URL]: json(directory),
+    [YC_ALL_URL]: json(directory),
+  });
 }

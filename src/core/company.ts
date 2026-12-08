@@ -10,7 +10,13 @@ import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
 import { VerdictSchema } from "./lib/verdict-schema.ts";
 import { OpportunitySchema } from "./opportunity.ts";
 import { PersonSchema } from "./person.ts";
-import { domainOf, normalizeWebsite, slugify, unusedSlug } from "./slug.ts";
+import {
+  domainOf,
+  normalizeWebsite,
+  SlugSchema,
+  slugify,
+  unusedSlug,
+} from "./slug.ts";
 
 export const COMPANY_SCHEMA_VERSION = 1;
 
@@ -21,7 +27,7 @@ const FactSchema = z.strictObject({
 
 export const CompanySchema = z.strictObject({
   schemaVersion: z.literal(COMPANY_SCHEMA_VERSION),
-  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  slug: SlugSchema,
   name: text,
   website: text,
   domain: text,
@@ -112,8 +118,10 @@ export function addCompany(
   const slug = slugify(name);
   if (!slug) {
     throw new LeadlineError(
-      `The name "${input.name}" has no letters or digits to make a slug from.`,
-      ["Run `leadline add <name> --website <url>` with the Company's name"],
+      `The name "${input.name}" has no letters a-z or digits 0-9 to make a slug from, even with accents removed.`,
+      [
+        "Run `leadline add <name> --website <url>` with the Company's name in Latin letters",
+      ],
     );
   }
   return {

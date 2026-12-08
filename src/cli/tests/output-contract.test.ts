@@ -72,7 +72,7 @@ describe("bare leadline", () => {
           "Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set its next one once it's done",
           "Run \`leadline list --unjudged\` to see the Companies not yet judged",
           "Run \`leadline list --verdict strong\` to choose which strong Companies to pursue",
-          "Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
+          "Run \`leadline <command> --help\` to see a command's flags; the commands are add, import yc, init, judge, link, list, log, next, open, person add, probe, show, status, sync"
         ]
       }
       "
@@ -130,7 +130,7 @@ describe("unknown commands and flags exit 2 with the error document", () => {
 
     expect(result.exitCode).toBe(2);
     expect(result.stdout).toMatchInlineSnapshot(`
-      "error: "leadline has no command \`bogus\`; its commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status and sync."
+      "error: "leadline has no command \`bogus\`; its commands are add, import yc, init, judge, link, list, log, next, open, person add, probe, show, status and sync."
       help[14]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline import yc\` to import Companies from the YC directory that fit your Profile,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline judge <slug> --verdict strong|maybe|no --reason <criterion>=<text>\` to judge a Company,Run \`leadline link <slug> --label <label> --url <url-or-path>\` to point an Opportunity at something kept elsewhere,Run \`leadline list\` to see every Company,Run \`leadline log <slug> <kind>\` to record a Move on an Opportunity,Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set an Opportunity's Next action,Run \`leadline open <slug>\` to pursue a Company,Run \`leadline person add <slug> --name <name>\` to add someone at a Company,Run \`leadline probe <slug>\` to find a Company's job board and open roles,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline status <slug> <status>\` to move an Opportunity on,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote
       "
     `);

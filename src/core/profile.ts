@@ -1,19 +1,14 @@
 // The Profile (ADR-0003): what the user is looking for. One schema is both its
 // type and its runtime check (ADR-0007), and it carries a schemaVersion (ADR-0008).
 import { z } from "zod";
+import { text } from "./lib/provenance.ts";
 import { parseFile, refuseNewerSchema } from "./lib/validate.ts";
+import { SlugSchema } from "./slug.ts";
 
 export const PROFILE_SCHEMA_VERSION = 1;
 
-const text = z.string().trim().min(1);
-
 const CriterionSchema = z.strictObject({
-  id: z
-    .string()
-    .regex(
-      /^[a-z0-9]+(-[a-z0-9]+)*$/,
-      "use lowercase letters, digits and dashes",
-    ),
+  id: SlugSchema,
   question: text,
 });
 
@@ -54,7 +49,8 @@ export const PROFILE_TEMPLATE = `# Your Leadline Profile: what you are looking f
 # The version of this file's format. Leadline sets it; leave it as it is.
 schemaVersion = ${PROFILE_SCHEMA_VERSION}
 
-# The job titles you are targeting. Sources such as the YC importer filter on them.
+# The job titles you are targeting. probe, show and list mark the open roles that
+# match one. The YC import doesn't use them: it filters on size, locations and hiring.
 roles = ["Your target role", "Another role you would take"]
 
 # The company headcount you want, from min to max people inclusive.
