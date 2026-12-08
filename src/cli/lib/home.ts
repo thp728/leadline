@@ -13,7 +13,7 @@ import {
   locateDataRepo,
   openDataRepo,
 } from "../../data/data-repo.ts";
-import { defineCommand } from "./command.ts";
+import { defineCommand, fullName } from "./command.ts";
 import { commands } from "./commands.ts";
 import { displayPath } from "./output.ts";
 
@@ -43,7 +43,7 @@ export const home = defineCommand({
       bin: displayPath(executable, env.HOME),
       description: DESCRIPTION,
     };
-    const commandsHint = `Run \`leadline <command> --help\` to see a command's flags; the commands are ${commands.map(({ name }) => name).join(", ")}`;
+    const commandsHint = `Run \`leadline <command> --help\` to see a command's flags; the commands are ${commands.map(fullName).join(", ")}`;
 
     // A bad machine config throws here, like it does for every other command.
     const { via } = await locateDataRepo(dataDir, env);

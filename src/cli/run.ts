@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { LeadlineError } from "../core/errors.ts";
 import type { Fetch } from "../sources/fetch.ts";
-import type { Command, Flag } from "./lib/command.ts";
+import { type Command, type Flag, fullName } from "./lib/command.ts";
 import { commands } from "./lib/commands.ts";
 import { home } from "./lib/home.ts";
 import { type Document, errorDocument, render } from "./lib/output.ts";
@@ -65,7 +65,7 @@ export async function run(
   if (command === undefined) {
     return fail(
       2,
-      `leadline has no command \`${first}\`; its commands are ${list(commands.map(({ name }) => name))}.`,
+      `leadline has no command \`${first}\`; its commands are ${list(commands.map(fullName))}.`,
       [...commands.map(({ hint }) => hint)],
     );
   }

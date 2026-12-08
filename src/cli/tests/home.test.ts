@@ -34,7 +34,7 @@ describe("bare leadline on a Data repo", () => {
         kestrel-robotics,check the application portal for a reply,2026-12-04,3
         mossbank-energy,parked until 2026-12-05,2026-12-05,2
         lumen-forge,write the first message to the CTO about the dashboard rebuild,2026-12-07,0
-      help[5]: Run \`leadline show <slug>\` to see where a due Opportunity stands,Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set its next one once it's done,Run \`leadline list --unjudged\` to see the Companies not yet judged,Run \`leadline list --verdict strong\` to choose which strong Companies to pursue,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
+      help[5]: Run \`leadline show <slug>\` to see where a due Opportunity stands,Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set its next one once it's done,Run \`leadline list --unjudged\` to see the Companies not yet judged,Run \`leadline list --verdict strong\` to choose which strong Companies to pursue,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import yc, init, judge, link, list, log, next, open, person add, probe, show, status, sync"
       "
     `);
   });
@@ -68,7 +68,7 @@ describe("bare leadline on a first run, with no Data repo at the default locatio
       "bin: <bin>
       description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
       dataRepo: "No Data repo at <home>/.leadline, the default location."
-      help[3]: Run \`leadline init\` to create a Data repo there,Pass \`--data-dir <path>\` to use a Data repo elsewhere,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
+      help[3]: Run \`leadline init\` to create a Data repo there,Pass \`--data-dir <path>\` to use a Data repo elsewhere,"Run \`leadline <command> --help\` to see a command's flags; the commands are add, import yc, init, judge, link, list, log, next, open, person add, probe, show, status, sync"
       "
     `);
   });
