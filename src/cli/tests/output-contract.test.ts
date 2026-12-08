@@ -16,44 +16,62 @@ const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url)).replace(
 );
 
 describe("bare leadline", () => {
-  test("prints the executable path with ~, a description and help[]", async () => {
+  // What's due and help[] are pinned in home.test.ts.
+  test("starts with the executable path with ~ and a description", async () => {
     // HOME is the code repo, so the bin's path shows as ~/src/leadline.ts.
-    const result = await run([], await testEnv({ HOME: REPO_ROOT }), TODAY);
+    const dir = await exampleDataRepo();
+    const env = await testEnv({ HOME: REPO_ROOT });
+    const result = await run(["--data-dir", dir], env, TODAY);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toMatchInlineSnapshot(`
-      "bin: ~/src/leadline.ts
-      description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."
-      help[15]: Run \`leadline add <name> --website <url>\` to add a Company,Run \`leadline import yc\` to import Companies from the YC directory that fit your Profile,Run \`leadline init\` to create a Data repo with a starting Profile,Run \`leadline judge <slug> --verdict strong|maybe|no --reason <criterion>=<text>\` to judge a Company,Run \`leadline link <slug> --label <label> --url <url-or-path>\` to point an Opportunity at something kept elsewhere,Run \`leadline list\` to see every Company,Run \`leadline log <slug> <kind>\` to record a Move on an Opportunity,Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set an Opportunity's Next action,Run \`leadline open <slug>\` to pursue a Company,Run \`leadline person add <slug> --name <name>\` to add someone at a Company,Run \`leadline probe <slug>\` to find a Company's job board and open roles,Run \`leadline show <slug>\` to see a Company's facts and sources,Run \`leadline status <slug> <status>\` to move an Opportunity on,Run \`leadline sync\` to share the Data repo with your other machines through its Git remote,Run \`leadline <command> --help\` to see a command's flags
-      "
-    `);
+    expect(result.stdout.split("\n").slice(0, 2)).toEqual([
+      "bin: ~/src/leadline.ts",
+      'description: "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next."',
+    ]);
   });
 
   test("gives the same content as JSON", async () => {
+    const dir = await exampleDataRepo();
     const env = await testEnv({ HOME: REPO_ROOT });
-    const result = await run(["--json"], env, TODAY);
+    const result = await run(["--data-dir", dir, "--json"], env, TODAY);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatchInlineSnapshot(`
       "{
         "bin": "~/src/leadline.ts",
         "description": "Leadline tracks a job search in your own Data repo: which Companies to pursue, where each one stands, and what to do next.",
+        "due": [
+          {
+            "slug": "brightwater-health",
+            "action": "follow up with Tomas on the scheduling pilot",
+            "date": "2026-12-01",
+            "daysOverdue": 6
+          },
+          {
+            "slug": "kestrel-robotics",
+            "action": "check the application portal for a reply",
+            "date": "2026-12-04",
+            "daysOverdue": 3
+          },
+          {
+            "slug": "mossbank-energy",
+            "action": "parked until 2026-12-05",
+            "date": "2026-12-05",
+            "daysOverdue": 2
+          },
+          {
+            "slug": "lumen-forge",
+            "action": "write the first message to the CTO about the dashboard rebuild",
+            "date": "2026-12-07",
+            "daysOverdue": 0
+          }
+        ],
         "help": [
-          "Run \`leadline add <name> --website <url>\` to add a Company",
-          "Run \`leadline import yc\` to import Companies from the YC directory that fit your Profile",
-          "Run \`leadline init\` to create a Data repo with a starting Profile",
-          "Run \`leadline judge <slug> --verdict strong|maybe|no --reason <criterion>=<text>\` to judge a Company",
-          "Run \`leadline link <slug> --label <label> --url <url-or-path>\` to point an Opportunity at something kept elsewhere",
-          "Run \`leadline list\` to see every Company",
-          "Run \`leadline log <slug> <kind>\` to record a Move on an Opportunity",
-          "Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set an Opportunity's Next action",
-          "Run \`leadline open <slug>\` to pursue a Company",
-          "Run \`leadline person add <slug> --name <name>\` to add someone at a Company",
-          "Run \`leadline probe <slug>\` to find a Company's job board and open roles",
-          "Run \`leadline show <slug>\` to see a Company's facts and sources",
-          "Run \`leadline status <slug> <status>\` to move an Opportunity on",
-          "Run \`leadline sync\` to share the Data repo with your other machines through its Git remote",
-          "Run \`leadline <command> --help\` to see a command's flags"
+          "Run \`leadline show <slug>\` to see where a due Opportunity stands",
+          "Run \`leadline next <slug> <action> --date <YYYY-MM-DD>\` to set its next one once it's done",
+          "Run \`leadline list --unjudged\` to see the Companies not yet judged",
+          "Run \`leadline list --verdict strong\` to choose which strong Companies to pursue",
+          "Run \`leadline <command> --help\` to see a command's flags; the commands are add, import, init, judge, link, list, log, next, open, person, probe, show, status, sync"
         ]
       }
       "

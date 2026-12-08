@@ -10,3 +10,9 @@ export function calendarDate(date: Date): string {
 
 /** A calendar date as stored and as given on the command line, `YYYY-MM-DD`. */
 export const CalendarDateSchema = z.iso.date();
+
+/** Whole days from calendar date `from` to `to`, both `YYYY-MM-DD`: negative when `to` comes first. */
+export function daysBetween(from: string, to: string): number {
+  const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
+  return day(to) - day(from);
+}
