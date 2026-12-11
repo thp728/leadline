@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "slug": "brightwater-health",
+  "name": "Brightwater Health",
+  "website": "https://brightwater.example",
+  "domain": "brightwater.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-19T14:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "maybe",
+    "judgedOn": "2026-11-20",
+    "reasons": {
+      "ownership": "unknown",
+      "stage": "Series A, but the round was eighteen months ago",
+      "team": "Two engineers working closely with the clinicians who use the product"
+    }
+  },
+  "people": [
+    {
+      "id": "tomas-velde",
+      "name": "Tomas Velde",
+      "role": "Co-founder",
+      "handle": "tomasvelde",
+      "email": null,
+      "verified": false,
+      "sources": [
+        {
+          "source": "linkedin",
+          "url": "https://linkedin.example/in/tomasvelde",
+          "fetchedAt": "2026-11-21T09:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "reached",
+      "openedOn": "2026-11-21",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "follow up with Tomas on the scheduling pilot",
+        "date": "2026-12-01"
+      },
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-11-24",
+          "kind": "message",
+          "person": "tomas-velde",
+          "channel": "linkedin",
+          "text": "Hi Tomas, I read about the clinic scheduling pilot. I've built shift-planning tools for two years and would like to hear what the pilot taught you. Open to a short call?"
+        }
+      ]
+    }
+  ]
+}

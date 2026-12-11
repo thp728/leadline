@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "slug": "lumen-forge",
+  "name": "Lumen Forge",
+  "website": "https://lumenforge.example",
+  "domain": "lumenforge.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-11-25T10:00:00.000Z"
+    }
+  ],
+  "facts": {
+    "stage": {
+      "value": "Seed",
+      "source": "website",
+      "url": "https://lumenforge.example/about",
+      "fetchedAt": "2026-11-25T10:05:00.000Z"
+    },
+    "teamSize": {
+      "value": 9,
+      "source": "website",
+      "url": "https://lumenforge.example/about",
+      "fetchedAt": "2026-11-25T10:05:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "strong",
+    "judgedOn": "2026-12-02",
+    "reasons": {
+      "ownership": "The first product engineer would own the whole customer dashboard",
+      "stage": "Seed round closed in October, with eighteen months of runway",
+      "team": "The CTO ran the platform team at a large freight firm"
+    }
+  },
+  "people": [
+    {
+      "id": "priya-raman",
+      "name": "Priya Raman",
+      "role": "CTO",
+      "handle": "@priya-builds",
+      "email": null,
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://lumenforge.example/team",
+          "fetchedAt": "2026-11-25T10:10:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "open",
+      "openedOn": "2026-12-03",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": null,
+      "parkedUntil": null,
+      "nextAction": {
+        "action": "write the first message to the CTO about the dashboard rebuild",
+        "date": "2026-12-07"
+      },
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-12-03",
+          "kind": "note",
+          "text": "Their changelog shows the dashboard rebuilt twice this year; ask what broke."
+        }
+      ]
+    }
+  ]
+}

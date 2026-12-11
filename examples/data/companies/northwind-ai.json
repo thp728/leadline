@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "slug": "northwind-ai",
+  "name": "Northwind AI",
+  "website": "https://northwind.example",
+  "domain": "northwind.example",
+  "sources": [
+    {
+      "source": "yc",
+      "url": "https://yc.example/companies/northwind-ai",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  ],
+  "facts": {
+    "batch": {
+      "value": "W26",
+      "source": "yc",
+      "url": "https://yc.example/companies/northwind-ai",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "teamSize": {
+      "value": 14,
+      "source": "yc",
+      "url": "https://yc.example/companies/northwind-ai",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "location": {
+      "value": "Port Avalon",
+      "source": "yc",
+      "url": "https://yc.example/companies/northwind-ai",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    },
+    "oneLiner": {
+      "value": "Northwind AI builds route planning for regional ferry operators: it reads tide tables, berth schedules and crew rosters, then proposes a day's sailings that a dispatcher can accept, edit or reject from one screen, with every change explained in plain words.",
+      "source": "yc",
+      "url": "https://yc.example/companies/northwind-ai",
+      "fetchedAt": "2026-11-28T08:30:00.000Z"
+    }
+  },
+  "roles": null,
+  "probes": [],
+  "verdict": null,
+  "people": [],
+  "opportunities": []
+}

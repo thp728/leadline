@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "slug": "mossbank-energy",
+  "name": "Mossbank Energy",
+  "website": "https://mossbank.example",
+  "domain": "mossbank.example",
+  "sources": [
+    {
+      "source": "manual",
+      "url": null,
+      "fetchedAt": "2026-10-14T12:00:00.000Z"
+    }
+  ],
+  "facts": {},
+  "roles": null,
+  "probes": [],
+  "verdict": {
+    "value": "maybe",
+    "judgedOn": "2026-10-15",
+    "reasons": {
+      "ownership": "Would own the grid-forecast dashboard",
+      "stage": "Raising a Series A; hiring waits on it",
+      "team": "unknown"
+    }
+  },
+  "people": [
+    {
+      "id": "arjun-mehta",
+      "name": "Arjun Mehta",
+      "role": "Founder",
+      "handle": null,
+      "email": "arjun@mossbank.example",
+      "verified": false,
+      "sources": [
+        {
+          "source": "team-page",
+          "url": "https://mossbank.example/team",
+          "fetchedAt": "2026-10-14T12:05:00.000Z"
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": 1,
+      "status": "parked",
+      "openedOn": "2026-10-16",
+      "closedOn": null,
+      "closeReason": null,
+      "parkedFrom": "talking",
+      "parkedUntil": "2026-12-05",
+      "nextAction": null,
+      "links": [],
+      "moves": [
+        {
+          "date": "2026-10-17",
+          "kind": "message",
+          "person": "arjun-mehta",
+          "channel": "email",
+          "text": "Hi Arjun, I'd like to help build the grid-forecast dashboard. Are you hiring for it?"
+        },
+        {
+          "date": "2026-10-24",
+          "kind": "reply",
+          "person": "arjun-mehta",
+          "channel": "email",
+          "text": "Hiring pauses until our Series A closes in early December; write again then."
+        },
+        {
+          "date": "2026-10-24",
+          "kind": "note",
+          "text": "Parked until the round closes."
+        }
+      ]
+    }
+  ]
+}

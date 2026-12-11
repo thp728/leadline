@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit that stages a data-shaped file outside examples/. Enabled by `pnpm install`.
+exec node scripts/privacy-check.ts --staged

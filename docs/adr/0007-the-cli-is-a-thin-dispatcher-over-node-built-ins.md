@@ -1,6 +1,7 @@
 # The CLI is a thin dispatcher over Node built-ins
 
-**Status:** accepted.
+**Status:** accepted. Amended 8 Dec 2026: the global flags go before or after
+the command, and a non-repeatable flag given twice is refused.
 
 ADR-0004 makes every command and its output a contract that the skill and
 tests pin. So the code that decides what a valid command is stays in this repo,
@@ -15,7 +16,13 @@ CLI framework.
   throws `ERR_PARSE_ARGS_UNKNOWN_OPTION`, which becomes a structured error and
   exit 2. Repeated flags, such as `judge --reason`, use `multiple: true`. The
   command's Zod schema then checks values like `--verdict` and `--date`, so a
-  value is typed and validated in one place.
+  value is typed and validated in one place. The global flags every command
+  takes, `--data-dir`, `--json` and `--help`, go before or after the command
+  with the same result, as in `leadline --data-dir <path> show <slug>`; a
+  command's own flag before the command exits 2, saying it belongs after. Any
+  flag without `multiple: true` given twice, in any positions, exits 2 naming
+  it, rather than letting the last one win: two `--data-dir`s are a mistake
+  to surface, not a choice to guess at.
 - **Output**: TOON through `@toon-format/toon`, the format's own encoder, and
   `--json` on request. One output module owns `help[]` lines, totals,
   truncation with `--full` hints and empty states.
