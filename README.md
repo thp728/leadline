@@ -12,7 +12,8 @@ hosting, accounts or login, and nothing in this repo names any one user's
 roles, places or contacts.
 
 > **Status:** v1's first milestone, M1 (the CLI, the Data repo and the agent
-> skill), is released as `0.1.0`. M2 adds a read-only UI and a public demo.
+> skill), is complete at version `0.1.0`. M2 adds a read-only UI and a public
+> demo.
 
 ## How it works
 
@@ -98,7 +99,7 @@ builds `dist/`, and `scripts/package-contents.test.ts` keeps the package to
 ### Once: publish 0.1.0 by hand
 
 npm sets up trusted publishing only on a package that already exists, so the
-first version goes up by hand.
+first version goes up by hand, and its tag only creates the GitHub release.
 
 1. From a fresh clone of `main` with `package.json` at `0.1.0`, on Node 24 and
    pnpm 12 (`mise install` selects them), log in to the npm account that will
@@ -119,28 +120,28 @@ first version goes up by hand.
    This one version has no provenance, since provenance comes only from CI.
 
 2. On npmjs.com, open the `leadline` package's **Settings**, and under
-   **Trusted Publisher** choose **GitHub Actions** and enter:
-
-   | Field | Value |
-   | --- | --- |
-   | Organization or user | `thp728` |
-   | Repository | `leadline` |
-   | Workflow filename | `release.yml` |
-   | Environment name | leave empty |
-
-   Then, under **Publishing access** on the same page, choose **Require
-   two-factor authentication and disallow tokens**. Trusted publishing keeps
-   working, and no token can publish.
+   **Publishing access** choose **Require two-factor authentication and
+   disallow tokens**. No token can publish, and trusted publishing, set up
+   later, still works.
 
 3. Tag the published commit and push the tag. The workflow finds `0.1.0`
    already on npm, skips the publish, and creates the `v0.1.0` GitHub release.
+   This run checks only the GitHub release; npm doesn't authenticate the
+   workflow until a release CI publishes itself.
 
    ```sh
    git tag v0.1.0
    git push origin v0.1.0
    ```
 
+Leave trusted publishing for the next release. npm expires a trusted publisher
+that hasn't completed a publish within two days of being set up, so set it up
+when that release is ready to tag.
+
 ### Every release after that
+
+The first release after `0.1.0` sets up trusted publishing between merging the
+version bump and pushing the tag. Later releases skip that step.
 
 1. Bump the version in a pull request and merge it. Use `patch`, `minor` or
    `major`; while Leadline is `0.x`, a breaking change is a `minor`.
@@ -149,7 +150,25 @@ first version goes up by hand.
    pnpm version minor --no-git-tag-version   # edits package.json only
    ```
 
-2. On the merged `main`, tag the release commit and push the tag:
+   Check that the new version isn't already on npm:
+   `npm view leadline@0.2.0 version` prints nothing.
+
+2. First release after `0.1.0` only: on npmjs.com, open the `leadline`
+   package's **Settings**, and under **Trusted Publisher** choose **GitHub
+   Actions** and enter:
+
+   | Field | Value |
+   | --- | --- |
+   | Organization or user | `thp728` |
+   | Repository | `leadline` |
+   | Workflow filename | `release.yml` |
+   | Environment name | leave empty |
+   | Allowed actions | allow publishing directly with `npm publish` |
+
+   Push the tag within two days. If a setup from an earlier attempt has
+   expired, delete it and set it up again just before tagging.
+
+3. On the merged `main`, tag the release commit and push the tag:
 
    ```sh
    git switch main && git pull
@@ -157,7 +176,10 @@ first version goes up by hand.
    git push origin v0.2.0
    ```
 
-The workflow publishes it. A tag that doesn't match `package.json` fails
+The workflow publishes it. On the first CI release, check that the run's
+**Publish to npm** step published rather than reporting the version already
+on npm, that npm shows provenance for the version, and that the GitHub release
+exists. A tag that doesn't match `package.json` fails
 before anything is published; delete it (`git push origin :v0.2.0`), fix the
 version or the tag, and push again.
 
