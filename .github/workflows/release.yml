@@ -40,9 +40,9 @@ jobs:
       # a failed release step must not try twice.
       - name: Publish to npm
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          if [ -n "$(npm view "leadline@$version" version 2>/dev/null)" ]; then
-            echo "leadline@$version is already on npm; only the GitHub release is created."
+          package="$(node -p "require('./package.json').name")@${GITHUB_REF_NAME#v}"
+          if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+            echo "$package is already on npm; only the GitHub release is created."
           else
             pnpm publish --provenance --no-git-checks
           fi

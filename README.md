@@ -34,9 +34,12 @@ roles, places or contacts.
 Needs Node 24 or later and Git.
 
 ```sh
-pnpm add --global leadline     # or: npm install --global leadline
+pnpm add --global @thp728/leadline     # or: npm install --global @thp728/leadline
 leadline --version
 ```
+
+The package is scoped, since npm refuses `leadline` as too similar to
+`readline`. The command it installs is still `leadline`.
 
 pnpm's global bin directory (`~/Library/pnpm/bin` on macOS) must be on your
 `PATH`; `pnpm setup` adds it to your shell profile, and pnpm names the
@@ -119,7 +122,7 @@ first version goes up by hand, and its tag only creates the GitHub release.
 
    This one version has no provenance, since provenance comes only from CI.
 
-2. On npmjs.com, open the `leadline` package's **Settings**, and under
+2. On npmjs.com, open the `@thp728/leadline` package's **Settings**, and under
    **Publishing access** choose **Require two-factor authentication and
    disallow tokens**. No token can publish, and trusted publishing, set up
    later, still works.
@@ -151,11 +154,11 @@ version bump and pushing the tag. Later releases skip that step.
    ```
 
    Check that the new version isn't already on npm:
-   `npm view leadline@0.2.0 version` prints nothing.
+   `npm view @thp728/leadline@0.2.0 version` prints nothing.
 
-2. First release after `0.1.0` only: on npmjs.com, open the `leadline`
-   package's **Settings**, and under **Trusted Publisher** choose **GitHub
-   Actions** and enter:
+2. First release after `0.1.0` only: on npmjs.com, open the
+   `@thp728/leadline` package's **Settings**, and under **Trusted
+   Publisher** choose **GitHub Actions** and enter:
 
    | Field | Value |
    | --- | --- |

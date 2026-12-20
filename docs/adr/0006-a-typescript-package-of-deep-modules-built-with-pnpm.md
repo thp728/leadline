@@ -1,6 +1,7 @@
 # A TypeScript package of deep modules, built with pnpm
 
-**Status:** accepted.
+**Status:** accepted. Amended 20 Dec 2026: the package is the scoped
+`@thp728/leadline`, because npm refused `leadline` as too similar to `readline`.
 
 v1 is rebuilt from scratch (ADRs 0002–0005), so the toolchain and layout are
 chosen for the codebase's long-term health rather than carried over from v0's
@@ -82,8 +83,9 @@ again, since a hook can be skipped.
 
 ## Packaging and releases
 
-- The package is the unscoped `leadline`, with a `leadline` bin built from
-  `dist/`. In M2 the built UI is placed in the package when it is packed (ADR-0009).
+- The package is `@thp728/leadline`, with a `leadline` bin built from
+  `dist/`. It was to be the unscoped `leadline`, but npm refused that name as
+  too similar to `readline` when `0.1.0` was first published. In M2 the built UI is placed in the package when it is packed (ADR-0009).
 - During M1 each machine runs it from a clone with `pnpm link --global`. `0.1.0`
   is published when the M1 command set works end to end, and the published
   package is what gets used from then on.
