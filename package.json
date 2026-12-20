@@ -1,5 +1,5 @@
 {
-  "name": "leadline",
+  "name": "@thp728/leadline",
   "version": "0.1.0",
   "description": "A job-search pipeline that anyone can run on their own data, driven by agents. The human always sends.",
   "license": "MIT",
@@ -11,6 +11,9 @@
   "type": "module",
   "bin": {
     "leadline": "dist/leadline.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist"

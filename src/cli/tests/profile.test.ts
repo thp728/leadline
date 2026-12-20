@@ -35,7 +35,7 @@ test("a Profile with a schemaVersion newer than the code is refused, naming the 
   expect(result.exitCode).toBe(1);
   expect(scrub(result.stdout, dir)).toMatchInlineSnapshot(`
     "error: "<data-dir>/profile.toml has schemaVersion 2, but this Leadline reads only up to 1, so upgrade Leadline."
-    help[1]: Run \`pnpm add --global leadline@latest\` to upgrade Leadline
+    help[1]: Run \`pnpm add --global @thp728/leadline@latest\` to upgrade Leadline
     "
   `);
   expect(

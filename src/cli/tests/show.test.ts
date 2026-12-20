@@ -146,7 +146,7 @@ describe("leadline show", () => {
     expect(result.exitCode).toBe(1);
     expect(result.stdout.replaceAll(dir, "<data-dir>")).toMatchInlineSnapshot(`
       "error: "<data-dir>/companies/quill-labs.json has schemaVersion 2, but this Leadline reads only up to 1, so upgrade Leadline."
-      help[1]: Run \`pnpm add --global leadline@latest\` to upgrade Leadline
+      help[1]: Run \`pnpm add --global @thp728/leadline@latest\` to upgrade Leadline
       "
     `);
   });

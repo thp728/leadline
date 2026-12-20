@@ -18,7 +18,7 @@ export function refuseNewerSchema(
   if (typeof version === "number" && version > current) {
     throw new LeadlineError(
       `${file} has schemaVersion ${version}, but this Leadline reads only up to ${current}, so upgrade Leadline.`,
-      ["Run `pnpm add --global leadline@latest` to upgrade Leadline"],
+      ["Run `pnpm add --global @thp728/leadline@latest` to upgrade Leadline"],
     );
   }
 }
